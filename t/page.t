@@ -14,6 +14,14 @@ is($app->under_construction, '<p>Under Construction!</p>');
 is($app->embedded_link_to('doc', 'privacy', 'privacy'), '<a class="embedded-link" href="/doc/privacy">privacy</a>');
 is($app->embedded_link_to('doc', 'privacy', 'development', 'privacy'), '<a class="embedded-link" href="/doc/development/privacy">privacy</a>');
 
+# doc_opener is an alias for embedded_link_to with block syntax
+like($app->doc_opener('ql', sub { 'help' }), qr/class="embedded-link"/);
+like($app->doc_opener('ql', sub { 'help' }), qr!href="/doc/ql"!);
+like($app->doc_opener('data', 'annotation', sub { 'annot' }), qr!href="/doc/data/annotation"!);
+like($app->doc_opener('data', 'annotation', sub { 'annot' }), qr/class="embedded-link"/);
+like($app->doc_opener(sub { 'start' }), qr!href="/doc"!);
+like($app->doc_opener(sub { 'start' }), qr/class="embedded-link"/);
+
 
 my $c = $app->build_controller;
 $c->title('Example');

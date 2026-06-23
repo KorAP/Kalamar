@@ -5,6 +5,8 @@ Unreleased
         - Keep sidebar layout consistent across navigation and screen
           resizing, and position the annotation assistant at the query
           caret (backports #246, #248 and #260).
+        - Open embedded documentation links outside the help pages in the
+          tutorial viewer and keep fragments and existing query parameters.
 
 0.67.0-beta.11
         - Create Poliqarp+ dependency queries by selecting relation arcs and
