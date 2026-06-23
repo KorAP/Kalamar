@@ -15,9 +15,8 @@ our $navi = {};
 sub register {
   my ($plugin, $mojo) = @_;
 
-  # Documentation link
-  # TODO: Support opener mechanism, so the link will open the embedded
-  # documentation in case it's not there.
+  # Documentation link with opener support.
+  # On non-doc pages, JavaScript will open these in the tutorial frame.
   $mojo->helper(
     embedded_link_to => sub {
       my $c = shift;
@@ -79,21 +78,19 @@ sub register {
     }
   );
 
+  # Deprecated!
+  # Alias for embedded_link_to with block syntax, hardcoded to 'doc' realm
   $mojo->helper(
     doc_opener => sub {
       my $c = shift;
       my $cb = pop;
       my $page = pop;
       my $scope = shift;
-      my $url;
+      my $title = $cb->($c);
       if ($page) {
-        $url = $c->url_with('doc', scope => $scope, page => $page);
-        $url->path->canonicalize;
-      }
-      else {
-        $url = $c->url_for('doc_start');
+        return $c->embedded_link_to('doc', $title, $scope ? ($scope, $page) : $page);
       };
-      return $c->link_to($cb->($c), $url);
+      return $c->link_to($title, $c->url_for('doc_start'), class => 'embedded-link');
     }
   );
 
@@ -340,7 +337,11 @@ helpers for Mojolicious available.
   %# In templates
   %= embedded_link_to 'doc','Kalamar', 'development', 'kalamar'
 
-Create a link to the documentation. Accepts a realm, a title, a scope, and a page.
+Create a link to the documentation with class C<embedded-link>.
+Accepts a realm, a title, a scope, and a page.
+On non-doc pages, JavaScript will open these links in the tutorial frame.
+On embedded doc pages, links navigate within the iframe.
+On standalone doc pages, links follow normal navigation.
 
 
 =head2 ext_link_to

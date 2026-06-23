@@ -264,43 +264,135 @@ define(['tutorial','util'], function (tutClass) {
       tut._session.clear();
     });
 
-    it('should initialize doc-links', function () {
+    it('should initialize embedded-links on non-doc page', function () {
       const tutE = document.createElement('div');
       tutE.setAttribute('href', '/doc/ql');
       let tut = tutClass.create(tutE);
       tut._session.clear();
-      let tutEmb = document.getElementById('tutorial');
 
-      let docLinks = document.createElement('div');
+      // Test runner URL is not /doc/... so this is a non-doc page context
+      KorAP.URL = '';
+
+      let container = document.createElement('div');
 
       let a;
-      let l1 = a = docLinks.addE('a');
-      a.setAttribute('href','example:1');
-      let l2 = a = docLinks.addE('a');
-      a.setAttribute('href','example:2');
-      a.classList.add('doc-link');
-      let l3 = a = docLinks.addE('a');
-      a.setAttribute('href','example:3');
-      let l4 = a = docLinks.addE('a');
-      a.setAttribute('href','example:4');
-      a.classList.add('doc-link');
+      let l1 = a = container.addE('a');
+      a.setAttribute('href','/other');
+      let l2 = a = container.addE('a');
+      a.setAttribute('href','/doc/ql');
+      a.classList.add('embedded-link');
+      let l3 = a = container.addE('a');
+      a.setAttribute('href','/doc/data/annotation');
+      a.classList.add('embedded-link');
 
       expect(l1.onclick).toBeNull();
       expect(l2.onclick).toBeNull();
       expect(l3.onclick).toBeNull();
-      expect(l4.onclick).toBeNull();
 
-      tut.initDocLinks(docLinks);
+      tut.initDocLinks(container);
 
+      // Only embedded-link elements get handlers
       expect(l1.onclick).toBeNull();
       expect(l2.onclick).not.toBeNull();
-      expect(l3.onclick).toBeNull();
-      expect(l4.onclick).not.toBeNull();
+      expect(l3.onclick).not.toBeNull();
 
-      // Click
-      expect(tut.getPage()).toEqual(undefined);
-      l2.onclick();
-      expect(tut.getPage()).toEqual('example:2');
+      // Modified clicks retain the normal link behaviour.
+      let modified = { ctrlKey: true, preventDefault: jasmine.createSpy('preventDefault') };
+      expect(l3.onclick.call(l3, modified)).toBe(true);
+      expect(modified.preventDefault).not.toHaveBeenCalled();
+      expect(tut.getPage()).toBeUndefined();
+
+      // On non-doc page, clicking opens in tutorial frame
+      let event = { preventDefault: jasmine.createSpy('preventDefault') };
+      l3.onclick.call(l3, event);
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(tut.getPage()).toEqual('/doc/data/annotation?embedded=true');
+
+      let tutEmb = document.getElementById('tutorial');
+      expect(tutEmb.style.display).toEqual('block');
+
+      let iframe = tutEmb.getElementsByTagName('IFRAME')[0];
+      expect(iframe).not.toBeUndefined();
+      expect(iframe.getAttribute('src')).toEqual('/doc/data/annotation?embedded=true');
+      tut._session.clear();
+    });
+
+    it('should open page in tutorial frame', function () {
+      const tutE = document.createElement('div');
+      tutE.setAttribute('href', '/doc/ql');
+      let tut = tutClass.create(tutE);
+      tut._session.clear();
+
+      expect(tut.getPage()).toBeUndefined();
+
+      tut.openPage('/doc/data/annotation');
+
+      expect(tut.getPage()).toEqual('/doc/data/annotation?embedded=true');
+
+      let tutEmb = document.getElementById('tutorial');
+      expect(tutEmb.style.display).toEqual('block');
+
+      let iframe = tutEmb.getElementsByTagName('IFRAME')[0];
+      expect(iframe).not.toBeUndefined();
+      expect(iframe.getAttribute('src')).toEqual('/doc/data/annotation?embedded=true');
+      tut._session.clear();
+    });
+
+    it('should update iframe src on subsequent openPage calls', function () {
+      const tutE = document.createElement('div');
+      tutE.setAttribute('href', '/doc/ql');
+      let tut = tutClass.create(tutE);
+      tut._session.clear();
+
+      tut.openPage('/doc/ql/poliqarp-plus');
+
+      let tutEmb = document.getElementById('tutorial');
+      let iframe = tutEmb.getElementsByTagName('IFRAME')[0];
+      expect(iframe.getAttribute('src')).toEqual('/doc/ql/poliqarp-plus?embedded=true');
+
+      tutEmb.style.display = 'none';
+      tut.openPage('/doc/data/annotation');
+      expect(iframe.getAttribute('src')).toEqual('/doc/data/annotation?embedded=true');
+      expect(tutEmb.style.display).toEqual('block');
+      tut._session.clear();
+    });
+
+    it('should handle URLs with existing query params in openPage', function () {
+      const tutE = document.createElement('div');
+      tutE.setAttribute('href', '/doc/ql');
+      let tut = tutClass.create(tutE);
+      tut._session.clear();
+
+      tut.openPage('/doc/ql?foo=bar');
+
+      expect(tut.getPage()).toEqual('/doc/ql?foo=bar&embedded=true');
+
+      tut.openPage('/instance/test/doc/ql?foo=bar&embedded=true#examples');
+      expect(tut.getPage()).toEqual('/instance/test/doc/ql?foo=bar&embedded=true#examples');
+      expect(tut._iframe.getAttribute('src')).toEqual(tut.getPage());
+
+      tut.openPage('/instance/test/doc/ql/poliqarp-plus#complex');
+      expect(tut.getPage()).toEqual('/instance/test/doc/ql/poliqarp-plus?embedded=true#complex');
+      tut._session.clear();
+    });
+
+    it('keeps links within embedded documentation and remembers their destination', function () {
+      const tutE = document.createElement('div');
+      tutE.setAttribute('href', '/doc/ql');
+      const tut = tutClass.create(tutE);
+      tut._session.clear();
+
+      // The parent Tutorial instance decorates links in a different document.
+      const embedded = document.implementation.createHTMLDocument('');
+      embedded.body.classList.add('embedded');
+      embedded.body.innerHTML = '<a class="embedded-link" href="/doc/ql/regexp#classes">Regex</a>';
+      tut.initDocLinks(embedded);
+
+      const link = embedded.querySelector('a');
+      expect(link.getAttribute('href')).toEqual('/doc/ql/regexp?embedded=true#classes');
+      expect(link.onclick()).toBe(true);
+      expect(tut.getPage()).toEqual('/doc/ql/regexp?embedded=true#classes');
+      expect(tut._iframe).toBeNull();
       tut._session.clear();
     });
   });

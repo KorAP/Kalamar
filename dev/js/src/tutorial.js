@@ -15,6 +15,18 @@ define(['session','buttongroup','util'], function (sessionClass, buttonGroupClas
   loc.CLOSE = loc.CLOSE || 'Close';
 
   const d = document;
+
+  // Keep fragments after the query string and avoid duplicate embedded
+  // parameters when following links inside the tutorial frame.
+  function embeddedURL (url) {
+    const hash = url.indexOf('#');
+    const fragment = hash < 0 ? '' : url.substring(hash);
+    const base = hash < 0 ? url : url.substring(0, hash);
+    const query = base.indexOf('?');
+    const params = new URLSearchParams(query < 0 ? '' : base.substring(query + 1));
+    params.set('embedded', 'true');
+    return (query < 0 ? base : base.substring(0, query)) + '?' + params + fragment;
+  }
   
   return {
 
@@ -122,17 +134,60 @@ define(['session','buttongroup','util'], function (sessionClass, buttonGroupClas
     },
 
     /**
-     * Decorate a page with documentation links
+     * Decorate embedded-link elements based on page context.
+     * - Non-doc page: open in tutorial frame
+     * - Doc page (embedded or standalone): store page and navigate
      */
-    initDocLinks : function (d) {
+    initDocLinks : function (container) {
       const that = this;
-      Array.from(d.getElementsByClassName('doc-link')).forEach(
-	      i =>
-          i.onclick = function () {
-	          that.setPage(this.getAttribute('href'));
-	          return true;
-	        }
+      // This may be a document inside the iframe, while the Tutorial
+      // instance itself lives in the parent window.
+      const doc = container.ownerDocument || container;
+      const path = doc.location ? doc.location.pathname : '';
+      const prefix = doc.body.getAttribute('data-korap-url') || '';
+      const localPath = path.substring(prefix.length);
+      const isDocPage = /^\/doc(?:\/|$)/.test(localPath);
+      const isEmbedded = doc.body.classList.contains('embedded');
+
+      Array.from(container.getElementsByClassName('embedded-link')).forEach(
+        link => {
+          const url = link.getAttribute('href');
+          if (!url)
+            return;
+          if (!isDocPage && !isEmbedded) {
+            link.onclick = function (e) {
+              // Preserve modified clicks and links explicitly targeting a
+              // different browsing context.
+              if (e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ||
+                  (this.target && this.target !== '_self'))
+                return true;
+              e.preventDefault();
+              that.openPage(this.getAttribute('href'));
+            };
+          } else {
+            if (isEmbedded)
+              link.setAttribute('href', embeddedURL(url));
+            link.onclick = function () {
+              that.setPage(this.getAttribute('href'));
+              return true;
+            };
+          }
+        }
       );
+    },
+
+
+    /**
+     * Open a specific page in the tutorial frame.
+     */
+    openPage : function (url) {
+      const t = this;
+      const embedUrl = embeddedURL(url);
+      t._session.set('tutpage', embedUrl);
+      if (t._iframe !== null) {
+        t._iframe.setAttribute('src', embedUrl);
+      };
+      t.show();
     },
 
 
@@ -149,7 +204,7 @@ define(['session','buttongroup','util'], function (sessionClass, buttonGroupClas
 	      t._iframe = d.createElement('iframe');
 	      t._iframe.setAttribute(
 	        'src',
-          (t.getPage() || t.start + '?embedded=true')
+          embeddedURL(t.getPage() || t.start)
 	      );
 
         const btn = buttonGroupClass.create(
