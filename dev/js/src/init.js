@@ -352,33 +352,36 @@ define([
     function adjustHintPosition() {
       const hint = document.querySelector('#hint');
       const searchInput = document.querySelector('#q-field');
-      const aside = document.querySelector('aside');
+      // const aside = document.querySelector('aside');
 
-      if (hint && searchInput) {
-        // Create a temporary span to measure the exact text width
-        const span = document.createElement('span');
-        span.style.visibility = 'hidden';
-        span.style.position = 'absolute';
-        span.style.whiteSpace = 'pre';
-        // Copy the input's font properties
-        const inputStyle = window.getComputedStyle(searchInput);
-        span.style.font = inputStyle.font;
-        span.style.fontSize = inputStyle.fontSize;
-        span.style.fontFamily = inputStyle.fontFamily;
-        span.textContent = searchInput.value;
-        document.body.appendChild(span);
+      if (hint && searchInput && KorAP.Hint) {
+        // // Create a temporary span to measure the exact text width
+        // const span = document.createElement('span');
+        // span.style.visibility = 'hidden';
+        // span.style.position = 'absolute';
+        // span.style.whiteSpace = 'pre';
+        // // Copy the input's font properties
+        // const inputStyle = window.getComputedStyle(searchInput);
+        // span.style.font = inputStyle.font;
+        // span.style.fontSize = inputStyle.fontSize;
+        // span.style.fontFamily = inputStyle.fontFamily;
+        // span.textContent = searchInput.value;
+        // document.body.appendChild(span);
 
-        // Get the actual width of the text
-        const inputWidth = searchInput.value.length > 0 ? span.offsetWidth : 0;
-        document.body.removeChild(span);
-        let hintLeftPosition = inputWidth;
+        // // Get the actual width of the text
+        // const inputWidth = searchInput.value.length > 0 ? span.offsetWidth : 0;
+        // document.body.removeChild(span);
+        // let hintLeftPosition = inputWidth;
 
-        if (aside && aside.classList.contains('active') && !aside.classList.contains('off') && !isSmallScreen) {
-          const asideWidth = aside.getBoundingClientRect().width;
-          hintLeftPosition += asideWidth;
-        }
+        // if (aside && aside.classList.contains('active') && !isSmallScreen) {
+        //   const asideWidth = aside.getBoundingClientRect().width;
+        //   hintLeftPosition += asideWidth;
+        // }
         
-        hint.style.left = `${hintLeftPosition}px`;
+        // hint.style.left = `${hintLeftPosition}px`;
+
+        KorAP.Hint.inputField().reposition();
+        KorAP.Hint.inputField().update();
       }
     }
     //Can be solved more elegant witch ES6 (see optional chaining operator)
