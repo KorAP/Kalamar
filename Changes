@@ -2,6 +2,9 @@ Unreleased
         - Quote literal token annotations and reserved Poliqarp+ words in
           query by example, preserving whitespace and morphological key:value
           pairs (fixes #289; full verbatim support requires KorAP/Koral#290).
+        - Keep sidebar layout consistent across navigation and screen
+          resizing, and position the annotation assistant at the query
+          caret (backports #246, #248 and #260).
 
 0.67.0-beta.11
         - Create Poliqarp+ dependency queries by selecting relation arcs and

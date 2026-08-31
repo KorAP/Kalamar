@@ -71,16 +71,22 @@
     <div id="kalamar-bg"></div>
     
     %= include 'partial/side', embedded => $embedded
-    
+
+    % my $main_class = stash('main_class') // '';
+    % my $shifted = stash('sidebar_shifted') && (current_route() // '') ne 'settings_start' ? 1 : 0;
+    % if ($shifted && (stash('schematype') // '') ne 'SearchResultsPage' && $main_class !~ /(^|\s)shifted(\s|$)/) {
+    %   $main_class = length($main_class) ? "$main_class shifted" : 'shifted';
+    % }
+
     % unless ($embedded) {
-      %= include 'partial/header'
+      %= include 'partial/header', shifted => $shifted
     % }
 
     <noscript>
       <p id="activate"><%= loc 'activateJS' %></p>
     </noscript>
-    
-    <main<% if (stash 'main_class') { %> class="<%= stash 'main_class' %>"<% } %>>
+
+    <main<% if (length $main_class) { %> class="<%= $main_class %>"<% } %>>
 
       %= include 'query'
 
@@ -88,7 +94,7 @@
     </main>
 
     % unless ($embedded) {
-      %= include 'partial/footer'
+      %= include 'partial/footer', shifted => $shifted
     % };
     %= notifications 'Kalamar::Plugin::Notifications'
 

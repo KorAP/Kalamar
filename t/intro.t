@@ -99,6 +99,9 @@ $t->get_ok('/doc/off')
   ->text_is('title', 'KorAP - Corpus Analysis Platform')
   ->text_is('h1 span', 'KorAP - Corpus Analysis Platform')
   ->attr_is('aside', 'class',' off')
+  ->element_exists_not('header.shifted')
+  ->element_exists_not('main.shifted')
+  ->element_exists_not('footer.shifted')
   ;
 
 

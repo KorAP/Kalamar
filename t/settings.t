@@ -34,12 +34,19 @@ my $t = Test::Mojo->new('Kalamar' => {
 $t->get_ok('/settings')
   ->text_is('a[href*=/settings/oauth]','OAuth Token Management')
   ->text_is('h1 span', 'Settings')
+  ->element_exists_not('header.shifted')
+  ->element_exists_not('main.shifted')
+  ->element_exists_not('footer.shifted')
   ;
 
 $t->get_ok('/settings/oauth')
   ->text_is('a[href*=/settings/oauth]','OAuth Token Management')
   ->text_is('h1 span', 'Settings')
   ->text_is('p#abc', 'My Settings')
+  ->element_exists('aside.active')
+  ->element_exists('header.shifted')
+  ->element_exists('main.settings.shifted')
+  ->element_exists('footer.shifted')
   ;
 
 done_testing;
