@@ -18,7 +18,7 @@
   <div class="burger-icon"></div>
 </nav>
 
-<header>
+<header<% if (stash 'shifted') { %> class="shifted"<% } %>>
   <form autocomplete="off" action="<%= url_for 'index' %>" id="searchform">
     <div id="searchbar">
       %= search_field 'q', id => 'q-field', autofocus => 'autofocus', placeholder => loc('searchplaceholder'), spellcheck => 'false', autocomplete => 'off', autocorrect => 'off', autocapitalize => 'off'

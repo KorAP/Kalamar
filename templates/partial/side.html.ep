@@ -27,6 +27,8 @@
 %   $classes .= ' invisible';
 % };
 
+% stash(sidebar_shifted => ($classes =~ /(^|\s)active(\s|$)/ && $classes !~ /(^|\s)(?:invisible|off)(\s|$)/) ? 1 : 0);
+
 <aside tabindex="0" class="<%= $classes %>">
   <div>
     %= $side_bar
