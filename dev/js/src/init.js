@@ -363,47 +363,20 @@ define([
       adjustHintPosition();
     }
     
-    // Function to adjust the position of the annotation assistant bar (hint),
-    // when user types into the searchbar and clicks the sidebar (or anywhere
-    // outside the searchbar) afterwards
+    // Reuse the hint input mirror, which accounts for the actual caret and
+    // search field position instead of estimating the width of the query.
     function adjustHintPosition() {
-      const hint = document.querySelector('#hint');
-      const searchInput = document.querySelector('#q-field');
-      const aside = document.querySelector('aside');
-
-      if (hint && searchInput) {
-        // Create a temporary span to measure the exact text width
-        const span = document.createElement('span');
-        span.style.visibility = 'hidden';
-        span.style.position = 'absolute';
-        span.style.whiteSpace = 'pre';
-        // Copy the input's font properties
-        const inputStyle = window.getComputedStyle(searchInput);
-        span.style.font = inputStyle.font;
-        span.style.fontSize = inputStyle.fontSize;
-        span.style.fontFamily = inputStyle.fontFamily;
-        span.textContent = searchInput.value;
-        document.body.appendChild(span);
-
-        // Get the actual width of the text
-        const inputWidth = searchInput.value.length > 0 ? span.offsetWidth : 0;
-        document.body.removeChild(span);
-        let hintLeftPosition = inputWidth;
-
-        if (aside && aside.classList.contains('active') && !aside.classList.contains('off') && !isSmallScreen) {
-          const asideWidth = aside.getBoundingClientRect().width;
-          hintLeftPosition += asideWidth;
-        }
-        
-        hint.style.left = `${hintLeftPosition}px`;
+      if (document.querySelector('#hint') && KorAP.Hint) {
+        const input = KorAP.Hint.inputField();
+        input.reposition();
+        input.update();
       }
     }
-    //Can be solved more elegant witch ES6 (see optional chaining operator)
-    let qlf = document.querySelector('#q-field');
-      if(qlf != null){
+
+    const qlf = document.getElementById('q-field');
+    if (qlf)
       qlf.addEventListener('blur', adjustHintPosition);
-    }
- 
+
     // MutationObserver to detect when #hint is injected into the DOM
     const observer = new MutationObserver((mutationsList, observer) => {
       for (const mutation of mutationsList) {
