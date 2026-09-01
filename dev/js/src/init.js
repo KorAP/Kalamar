@@ -304,18 +304,23 @@ define([
     });
 
     // Media Query for adjusting dynamically added elements (e.g. hint)
-    const isSmallScreen = window.matchMedia('(max-width: 768px)').matches;
+    const smallScreenQuery = window.matchMedia('(max-width: 42.5em)');
+    let isSmallScreen = smallScreenQuery.matches;
 
     // Change styles for different lengths of logo add-on
     const logoAddon = document.querySelector('.logoaddon');
-    
-    if (logoAddon && logoAddon.textContent.length < 6) {
-      if (!isSmallScreen) {
-        logoAddon.style.right = '0.1rem';
-      } else {
-        logoAddon.style.right = '-0.3rem';
+
+    function adjustLogoAddon() {
+      if (logoAddon && logoAddon.textContent.length < 6) {
+        if (!isSmallScreen) {
+          logoAddon.style.right = '0.1rem';
+        } else {
+          logoAddon.style.right = '-0.3rem';
+        }
       }
     }
+
+    adjustLogoAddon();
 
     // Function to toggle the shifted class on elements
     function shiftContent() {
@@ -403,12 +408,20 @@ define([
     // Add focus listener to aside
     var aside = d.getElementsByTagName('aside')[0];
 
+    if (aside) {
+      shiftContent();
+    }
+
+    smallScreenQuery.addEventListener('change', function (e) {
+      isSmallScreen = e.matches;
+      adjustLogoAddon();
+      shiftContent();
+    });
+
     if (aside && aside.classList.contains('active') == false) {
 
       // Horrible lock to deal with sidebar clicks
       var asideClicked = false;
-
-      shiftContent();
 
       // Make aside active on focus
       aside.addEventListener('focus', function (e) {
