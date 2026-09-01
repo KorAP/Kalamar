@@ -324,18 +324,24 @@ define([
     });
 
     // Media Query for adjusting dynamically added elements (e.g. hint)
-    const isSmallScreen = window.matchMedia('(max-width: 768px)').matches;
+    const smallScreenQuery = window.matchMedia('(max-width: 42.5em)');
+    let isSmallScreen = smallScreenQuery.matches;
+    const settingsStart = /^\/settings\/?$/.test(window.location.pathname.substring(KorAP.URL.length));
 
     // Change styles for different lengths of logo add-on
     const logoAddon = document.querySelector('.logoaddon');
-    
-    if (logoAddon && logoAddon.textContent.length < 6) {
-      if (!isSmallScreen) {
-        logoAddon.style.right = '0.1rem';
-      } else {
-        logoAddon.style.right = '-0.3rem';
+
+    function adjustLogoAddon() {
+      if (logoAddon && logoAddon.textContent.length < 6) {
+        if (!isSmallScreen) {
+          logoAddon.style.right = '0.1rem';
+        } else {
+          logoAddon.style.right = '-0.3rem';
+        }
       }
     }
+
+    adjustLogoAddon();
 
     // Function to toggle the shifted class on elements
     function shiftContent() {
@@ -346,19 +352,15 @@ define([
       const results = document.querySelector('.found');
       const aside = document.querySelector('aside');
 
-      if (aside && aside.classList.contains('active') && !aside.classList.contains('off') && !isSmallScreen) {
-        header.classList.add('shifted');
-        if (!results) {
-          main.classList.add('shifted');
-        }
-        footer.classList.add('shifted');
-        adjustHintPosition();
-      } else {
-        header.classList.remove('shifted');
-        main.classList.remove('shifted');
-        footer.classList.remove('shifted');
-        adjustHintPosition();
-      }
+      const shifted = Boolean(aside && aside.classList.contains('active') &&
+        !aside.classList.contains('off') && !aside.classList.contains('invisible') &&
+        !isSmallScreen && !settingsStart);
+
+      // Embedded documentation does not have a header or footer.
+      if (header) header.classList.toggle('shifted', shifted);
+      if (main) main.classList.toggle('shifted', shifted && !results);
+      if (footer) footer.classList.toggle('shifted', shifted);
+      adjustHintPosition();
     }
     
     // Function to adjust the position of the annotation assistant bar (hint),
@@ -408,7 +410,7 @@ define([
         if (mutation.type === 'childList') {
           const hint = document.querySelector('#hint');
           if (hint) {
-            if (window.location.pathname !== '/settings' && window.location.pathname !== '/settings/') {
+            if (!settingsStart) {
               shiftContent();
             }
             observer.disconnect();
@@ -423,12 +425,20 @@ define([
     // Add focus listener to aside
     var aside = d.getElementsByTagName('aside')[0];
 
+    if (aside) {
+      shiftContent();
+    }
+
+    smallScreenQuery.addEventListener('change', function (e) {
+      isSmallScreen = e.matches;
+      adjustLogoAddon();
+      shiftContent();
+    });
+
     if (aside && aside.classList.contains('active') == false) {
 
       // Horrible lock to deal with sidebar clicks
       var asideClicked = false;
-
-      shiftContent();
 
       // Make aside active on focus
       aside.addEventListener('focus', function (e) {
@@ -459,12 +469,12 @@ define([
       });
     }
 
-    if (window.location.pathname === '/settings' || window.location.pathname === '/settings/') {
+    if (settingsStart) {
       const header = document.querySelector('header');
       const main = document.querySelector('main');
       const footer = document.querySelector('footer');
 
-      aside.style.display = 'none';
+      if (aside) aside.style.display = 'none';
 
       if (header) header.style.setProperty('padding-left', '0', 'important');
       if (main) main.style.setProperty('padding-left', '0', 'important');
