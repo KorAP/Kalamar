@@ -329,6 +329,7 @@ import './state/state.js';
     // Media Query for adjusting dynamically added elements (e.g. hint)
     const smallScreenQuery = window.matchMedia('(max-width: 42.5em)');
     let isSmallScreen = smallScreenQuery.matches;
+    const settingsStart = /^\/settings\/?$/.test(window.location.pathname.substring(KorAP.URL.length));
 
     // Change styles for different lengths of logo add-on
     const logoAddon = document.querySelector('.logoaddon');
@@ -354,20 +355,15 @@ import './state/state.js';
       const results = document.querySelector('.found');
       const aside = document.querySelector('aside');
 
-      if (aside && aside.classList.contains('active') && !aside.classList.contains('off') && !isSmallScreen) {
-        // header and footer are missing in embedded pages
-        if (header) header.classList.add('shifted');
-        if (!results && main) {
-          main.classList.add('shifted');
-        }
-        if (footer) footer.classList.add('shifted');
-        adjustHintPosition();
-      } else {
-        if (header) header.classList.remove('shifted');
-        if (main) main.classList.remove('shifted');
-        if (footer) footer.classList.remove('shifted');
-        adjustHintPosition();
-      }
+      const shifted = Boolean(aside && aside.classList.contains('active') &&
+        !aside.classList.contains('off') && !aside.classList.contains('invisible') &&
+        !isSmallScreen && !settingsStart);
+
+      // Embedded documentation does not have a header or footer.
+      if (header) header.classList.toggle('shifted', shifted);
+      if (main) main.classList.toggle('shifted', shifted && !results);
+      if (footer) footer.classList.toggle('shifted', shifted);
+      adjustHintPosition();
     }
     
     // Function to adjust the position of the annotation assistant bar (hint),
@@ -420,7 +416,7 @@ import './state/state.js';
         if (mutation.type === 'childList') {
           const hint = document.querySelector('#hint');
           if (hint) {
-            if (window.location.pathname !== '/settings' && window.location.pathname !== '/settings/') {
+            if (!settingsStart) {
               shiftContent();
             }
             observer.disconnect();
@@ -479,12 +475,12 @@ import './state/state.js';
       });
     }
 
-    if (window.location.pathname === '/settings' || window.location.pathname === '/settings/') {
+    if (settingsStart) {
       const header = document.querySelector('header');
       const main = document.querySelector('main');
       const footer = document.querySelector('footer');
 
-      aside.style.display = 'none';
+      if (aside) aside.style.display = 'none';
 
       if (header) header.style.setProperty('padding-left', '0', 'important');
       if (main) main.style.setProperty('padding-left', '0', 'important');
