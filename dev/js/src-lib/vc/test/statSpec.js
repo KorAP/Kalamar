@@ -6,7 +6,7 @@
  */
 
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import vcClass from '../vc.js';
 import statClass from '../vc/statistic.js';
 import corpStatVClass from '../../view/vc/corpstatv.js';
@@ -201,6 +201,28 @@ import corpStatVClass from '../../view/vc/corpstatv.js';
     
   describe('KorAP.CorpusStat', function(){
 
+    it('keeps warning responses visible in the existing panel', async function () {
+      var response = {tokens: 25, warnings: [[1, 'Partial statistics']]};
+      vi.spyOn(KorAP.API, 'getCorpStat').mockImplementation(function(cq, cb) { cb(response); });
+      await new Promise(resolve => corpStatVClass.prototype.getStatistic.call({vc: {toQuery: function() { return 'warning case'; }}}, function(data) {
+        expect(data).toEqual(response);
+        resolve();
+      }));
+    });
+
+    it('logs the original notification and does not render it as statistics', async function () {
+      vi.spyOn(KorAP, 'log').mockImplementation(function() {});
+      vi.spyOn(KorAP.API, 'getCorpStat').mockImplementation(function(cq, cb) {
+        cb({notifications: [[1, 'Original server message']]});
+      });
+      await new Promise(resolve => corpStatVClass.prototype.getStatistic.call({vc: {toQuery: function() { return 'notification case'; }}}, function(data) {
+        expect(data).toBeNull();
+        expect(KorAP.log).toHaveBeenCalledWith(0, 'Original server message');
+        vi.restoreAllMocks();
+        resolve();
+      }));
+    });
+
 		it('should be initiable', function(){
 		  var stat = new statClass(preDefinedStat);		
 	    expect( function() { new statClass() }).toThrow(new Error("Missing parameter"));
@@ -253,7 +275,7 @@ import corpStatVClass from '../../view/vc/corpstatv.js';
     });
 		
 		
-		it('should display corpus statistic after creating a corpus statistic view', function(){
+		it('should display corpus statistic after creating a corpus statistic view', async function () {
 		  var vc = new vcClass([
 	      ['title', 'string'],
 	      ['subTitle', 'string'],
@@ -270,11 +292,15 @@ import corpStatVClass from '../../view/vc/corpstatv.js';
 			testDiv.appendChild(statView.show());
 			// statClass.showCorpStat(testDiv, vc);
 			
+
+      await new Promise(resolve => statView.getStatistic(function () {
 			expect(testDiv.children[0].tagName).toEqual('DIV');
 			expect(testDiv.children[0].getAttribute("class")).toEqual('stattable');   
 			expect(testDiv.children[0].children[0].tagName).toEqual('DL');	
 			expect(testDiv.children[0].children[0].children[0].children[0].firstChild.nodeValue).toEqual('documents');
 			expect(testDiv.children[0].children[0].children[0].children[1].firstChild.nodeValue).toEqual('12');
+        resolve();
+      }));
 		});
 
     it('should display the statistics button in a panel', function () {
@@ -324,7 +350,7 @@ import corpStatVClass from '../../view/vc/corpstatv.js';
     });
 
     
-    it('should display and hide corpus statistics view in the panel', function () {
+    it('should display and hide corpus statistics view in the panel', async function () {
 
 		  var vc = new vcClass([
 	      ['title', 'string'],
@@ -342,6 +368,7 @@ import corpStatVClass from '../../view/vc/corpstatv.js';
       // Show statistics
       panel.lastChild.children[0].click();
 
+      await new Promise(resolve => vc.panel.statView.getStatistic(function () {
       // Statistics view
       var viewE = panel.firstChild.firstChild;
 
@@ -381,6 +408,8 @@ import corpStatVClass from '../../view/vc/corpstatv.js';
       // Only show once
       panel.lastChild.children[0].click();
       expect(panel.firstChild.children.length).toEqual(1);
+        resolve();
+      }));
     });
     
    

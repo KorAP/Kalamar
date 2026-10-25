@@ -33,6 +33,7 @@ import queryPanelClass from './panel/panel/query.js';
 import paginationPanelClass from './panel/panel/pagination.js';
 import tourClass from './tour/tours.js';
 import pipeClass from './pipe/pipe.js';
+import frequencyClass from './frequency/frequency.js';
 import pluginClass from './plugin/server.js';
 import './api.js';
 import './mailToChiffre/mailToChiffre.js';
@@ -260,6 +261,24 @@ import './state/state.js';
       input.parentNode.insertBefore(vcname, input);
     };
 
+    var resultInfo = d.getElementById('resultinfo');
+    if (resultInfo) {
+      // Use the executed (including rewritten) corpus, never later draft edits.
+      // If parsing failed or an explicit selection was not echoed, do not guess.
+      const response = KorAP.koralQuery || {};
+      const collection = response.collection || response.corpus;
+      let resultCq = null;
+      if (collection) {
+        try {
+          const snapshot = new vcClass(vcArray).fromJson(collection);
+          if (snapshot) resultCq = snapshot.toQuery();
+        }
+        catch (e) { KorAP.log(0, e); }
+      }
+      else if (input && !input.value) resultCq = '';
+      frequencyClass.create(resultInfo, resultCq);
+    };
+
     /**
      * Add actions to match entries
      */
@@ -479,8 +498,6 @@ import './state/state.js';
         d.getElementById('ql-field').parentNode
       ).limit(10);
     };
-
-    var resultInfo = d.getElementById('resultinfo');
 
     /**
      * Add result panel

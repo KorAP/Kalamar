@@ -7,7 +7,9 @@
 import viewClass from '../view.js';
 import statClass from '../../vc/vc/statistic.js';
 import buttonGroup from '../../buttongroup/buttongroup.js';
+import statistics from '../../vc/statistics.js';
 import '../../util/util.js';
+import '../../api.js';
 
          // Localization values
   const loc   = KorAP.Locale;
@@ -35,36 +37,17 @@ import '../../util/util.js';
      * Receive Corpus statistic from the server
      */
     getStatistic (cb) {
-      const vc = this.vc;
-
-      try {
-        KorAP.API.getCorpStat(vc.toQuery(), function(statResponse) {
-          if (statResponse === null) {
-            cb(null);
-            return;
-          }
-          if (statResponse === undefined) {
-            cb(null);
-            return;
-          }
-
-          // catches notifications
-          if (statResponse["notifications"] !== null
-              && statResponse["notifications"] !== undefined) {
-            const notif = statResponse["notifications"];
-            KorAP.log(0, notif[0][1]);
-            cb(null);
-            return;
-          }
-
-          cb(statResponse);
-        });
-      }
-
-      catch (e) {
+      // Capture the query before the asynchronous request; the editor may change.
+      statistics.load(this.vc.toQuery()).then(function (response) {
+        if (response && response.notifications && response.notifications.length) {
+          KorAP.log(0, response.notifications[0][1]);
+          response = null;
+        }
+        cb(response || null);
+      }).catch(function (e) {
         KorAP.log(0, e);
         cb(null);
-      }
+      });
 
     }
 
