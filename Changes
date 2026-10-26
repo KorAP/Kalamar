@@ -1,3 +1,6 @@
+        - Add optional CorpusIssues plugin with localized documentation
+          and a link below Corpus, using navigation ContentBlocks
+          (kupietz; with AI assistance, Claude Opus 5.5 and Codex)
         - Suggest short standard named-entity tags (LOC, MISC, ORG, PER) for corenlp/ne in the annotation assistant (kupietz; with AI assistance, Claude Opus 5.5 / Antigravity)
         - Match the page language in development mode and HTML metadata
           (kupietz)
