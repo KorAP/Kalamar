@@ -49,11 +49,6 @@ export default class Hint {
         return;
       };
 
-      // Apply configured foundry filter from data-hint-foundries attribute
-      if (KorAP.annotationHelper.filterByConfig) {
-        KorAP.annotationHelper.filterByConfig();
-      };
-      
       /**
        * @define {regex} Regular expression for context
        */
@@ -188,14 +183,13 @@ export default class Hint {
 
       if (this._menuCollection[action] === undefined) {
         
-        // No matching hint menu
-        if (KorAP.annotationHelper[action] === undefined)
+        const helper = KorAP.annotationHelper;
+        const entries = helper.getMenuEntries ? helper.getMenuEntries(action) : helper[action];
+        if (entries === undefined)
           return;
 
         // Create matching hint menu
-        this._menuCollection[action] = new menuClass(
-          this, action, KorAP.annotationHelper[action]
-        );
+        this._menuCollection[action] = new menuClass(this, action, entries);
       };
 
       // Return matching hint menu
