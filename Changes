@@ -50,7 +50,8 @@
         - Migrate tour to ES6 (hebasta)
         - Fixes fail in tour spec (hebasta)
         - Security update for Mojolicious (diewald)
-        
+        - Migrate plugin to ES6 (hebasta)
+
 0.66 2026-09-02'
         - Fix link to NEGRA corpus (diewald)
         - Use M::P::Localize from CPAN (diewald)
