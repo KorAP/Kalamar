@@ -5,6 +5,7 @@
  */
 import panelClass from '../panel.js';
 import kqViewClass from '../../view/result/koralquery.js';
+import exportViewClass from '../../view/result/export.js';
 import '../../util/util.js';
 
   const d = document;
@@ -73,6 +74,30 @@ import '../../util/util.js';
       // Show KoralQuery in case it's meant to be shown
       if (this._opened['kq'])
         kqButton.click();
+    }
+
+
+    /**
+     * Add export action to panel,
+     * based on the form template of the page
+     */
+    addExportAction (tmpl) {
+      this.actions().add(
+        tmpl.dataset.title,
+        {'cls':['export','button-icon']},
+        function () {
+          const t = this;
+
+          // Show only once - otherwise toggle
+          if (t._export && t._export.shown()) {
+            t._export.close();
+            return;
+          };
+
+          t._export = new exportViewClass(tmpl);
+          t.add(t._export);
+        }
+      );
     }
 
 
