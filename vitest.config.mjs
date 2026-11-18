@@ -8,6 +8,13 @@ export default defineConfig({
     transform (code, id) {
       if (id.endsWith('highlight/highlight.pack.js'))
         return code.replace('"undefined"!=typeof exports', 'false');
+
+      // The same applies to the UMD wrapper of intro.js.
+      if (id.endsWith('lib/intro.js'))
+        return code.replace(
+          '"object"==typeof exports&&"undefined"!=typeof module',
+          'false'
+        );
     }
   }, {
     // The vendored dagre registers the global "dagre" only
