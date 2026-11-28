@@ -598,6 +598,15 @@ function emitKeyboardEvent (element, type, letter, keyCode) {
       }
     });
 
+    it('should suggest case-sensitive spaCy dependency labels', function () {
+      const hint = new hintClass({inputField: input});
+      expect(hint.menu("spacy/").item(0).action()).toBe("d=");
+      const deps = hint.menu("spacy/d=");
+      const actions = Array.from({length: deps.length()}, (_, i) => deps.item(i).action());
+      expect(actions).toContain("ROOT ");
+      expect(actions).toContain("sb ");
+    });
+
     it.todo('should remove all menus on escape');
   });
 
