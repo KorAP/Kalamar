@@ -44,6 +44,7 @@
         - Migrate match, match table and match relations to ES6 (hebasta)
         - Migrate api to ES6 (hebasta)
         - Migrate app to ES6 (hebasta)
+        - Delete unneccessary match spec tests (hebasta)
 
 0.66 2026-09-02'
         - Fix link to NEGRA corpus (diewald)
