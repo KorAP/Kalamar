@@ -35,5 +35,14 @@ export default class InfoLayer {
     }
 
   }
+
+  /**
+   * Flat span layers shown in the token table. Older indexes may advertise
+   * named entities as tokens even when they also contain indexed spans.
+   */
+  isTableSpan () {
+    return (this.type === 'spans' && ['speech', 's', 'e', 'ne'].includes(this.layer)) ||
+      (this.type === 'tokens' && this.layer === 'ne');
+  }
 }
 

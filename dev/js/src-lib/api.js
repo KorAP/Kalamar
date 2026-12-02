@@ -49,11 +49,13 @@ import KorAP from './util/util.js';
       url += 'spans=true';
       docFragment += ' +spans ';
       if (param['foundry'] !== undefined) {
-	      url += '&foundry=' + param['foundry'];
+        for (const foundry of [].concat(param['foundry'])) {
+          url += '&foundry=' + encodeURIComponent(foundry);
+        }
         docFragment += param['foundry'];
       };
       if (param['layer'] !== undefined) {
-	      url += '&layer=' + param['layer'];
+        url += '&layer=' + encodeURIComponent(param['layer']);
         docFragment += '/'+param['layer'];
       }
     }
@@ -64,6 +66,10 @@ import KorAP from './util/util.js';
       docFragment += ' -spans';
       url += 'spans=false';
     };
+
+    if (param.spanView) {
+      url += '&show-tokens=true&show-snippet=false';
+    }
 
     if (matchInfoExtended) {
       url += '&extended=' + encodeURIComponent(matchInfoExtended);

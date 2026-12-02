@@ -30,6 +30,15 @@ my $fake_backend = $t->app->plugin(
 # Configure fake backend
 $fake_backend->pattern->defaults->{app}->log($t->app->log);
 
+# Observe the actual backend request, not just the returned fixture.
+my $match_query;
+$fake_backend->pattern->defaults->{app}->hook(before_dispatch => sub {
+  my $c = shift;
+  if ($c->req->url->path->to_string =~ m!/corpus/[^/]+/[^/]+/[^/]+/[^/]+$!) {
+    $match_query = $c->req->url->query->clone;
+  };
+});
+
 # The config is exposed on rendered pages
 $t->get_ok('/')
   ->status_is(200)
@@ -57,6 +66,27 @@ $t->get_ok('/corpus/GOE/AGF/02286/p75682-75683?extended=max&_format=json')
   ->status_is(200)
   ->json_is('/textSigle', 'GOE/AGF/02286')
   ;
+
+# Structured span request: preserve repeated foundries and both flags.
+$match_query = undef;
+$t->get_ok('/corpus/WPD15/232/39681/p2133-2134?spans=true&foundry=base&foundry=tt&layer=s&show-tokens=true&show-snippet=false&extended=max&_format=json')
+  ->status_is(200)
+  ->json_is('/textSigle', 'WPD15/232/39681')
+  ;
+ok($match_query, 'Match-info request reached the backend');
+is_deeply($match_query->every_param('foundry'), ['base', 'tt'], 'Repeated foundries forwarded');
+is($match_query->param('layer'), 's', 'Span layer forwarded');
+is($match_query->param('spans'), 'true', 'Spans option forwarded');
+is($match_query->param('show-tokens'), 'true', 'Return tokens');
+is($match_query->param('show-snippet'), 'false', 'Suppress HTML snippet');
+is($match_query->param('extended'), 'max', 'Preserve extended context');
+
+for my $option (qw/show-tokens show-snippet/) {
+  $t->get_ok('/corpus/WPD15/232/39681/p2133-2134?' . $option . '=no&_format=json')
+    ->status_is(400)
+    ->json_is('/notifications/0/1', 'Parameter "' . $option . '" invalid')
+    ;
+};
 
 # TODO:
 #   It's surprising, that it doesn't return a 404!
