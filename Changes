@@ -45,7 +45,9 @@
         - Migrate api to ES6 (hebasta)
         - Migrate app to ES6 (hebasta)
         - Delete unneccessary match spec tests (hebasta)
-
+        - Fix content display when resizing window (uyen-nhu, closes #248)
+        - Fix dropdown annotation assistant position (uyen-nhu, closes #260)
+        
 0.66 2026-09-02'
         - Fix link to NEGRA corpus (diewald)
         - Use M::P::Localize from CPAN (diewald)
