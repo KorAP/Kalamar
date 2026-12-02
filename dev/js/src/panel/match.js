@@ -22,7 +22,7 @@ define([
 
   const loc = KorAP.Locale;
 
-  loc.SHOWANNO  = loc.SHOWANNO  || 'Tokens';
+  loc.SHOWANNO  = loc.SHOWANNO  || 'Tokens/Spans';
   loc.SHOW_META = loc.SHOW_META || 'Metadata';
   loc.ADDTREE   = loc.ADDTREE   || 'Relations';
 
@@ -53,7 +53,7 @@ define([
         }
       );
 
-      // Add token annotation button
+      // Add token and span annotation button
       a.add(
         loc.SHOWANNO, {'cls':['info']}, function (e) {
           this.addTable();
@@ -141,11 +141,11 @@ define([
       if (this._menuList)
         return this._menuList;
 
-      // Join spans and relations
+      // Flat spans are displayed in the token table instead of as trees.
       let treeLayers = []
 
       const match = this._match;
-      match.getSpans().forEach(i => treeLayers.push(i));
+      match.getSpans().filter(i => !i.isTableSpan()).forEach(i => treeLayers.push(i));
       match.getRels().forEach(i => treeLayers.push(i));
 
       // Get spans

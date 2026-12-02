@@ -483,6 +483,8 @@ define(['match',
       expect(actions[0].getAttribute("class")).toEqual("metatable");
       expect(actions[1].getAttribute("class")).toEqual("info");
       expect(actions[2].getAttribute("class")).toEqual("tree");
+      expect(actions[1].textContent).toEqual(KorAP.Locale.SHOWANNO);
+      expect(e.querySelector('p.ref .spans')).toBe(null);
       
       // Close the match
       expect(e.querySelector("div.action.button-group > span.minimize")).toBe(null);
@@ -561,8 +563,9 @@ define(['match',
       expect(document.getElementsByClassName("button-group-list").length).toEqual(1);
       expect(document.activeElement.tagName).toEqual("UL");
       
-      // Choose first tree
-      document.getElementsByClassName("button-group-list")[0].getElementsByTagName("li")[1].click();
+      // Constituency trees are still available in Relations.
+      [...KorAP.TreeMenu.element().querySelectorAll('li')]
+        .find(item => item.textContent === 'corenlp/c').click();
       expect(e.querySelector("div.matchinfo div.matchtree h6 span").innerText).toEqual("corenlp");
 
       // This should blur the focus
@@ -907,6 +910,139 @@ define(['match',
       expect(str).toMatch(new RegExp('<defs><style>path'));
       expect(str).not.toMatch(new RegExp('&nbsp;'));
       expect(str).toMatch(new RegExp('&amp;'));
+    });
+  });
+
+  describe('Integrated Tokens/Spans view', function () {
+    let api;
+
+    beforeEach(function () {
+      api = KorAP.API.getMatchInfo;
+    });
+
+    afterEach(function () {
+      KorAP.API.getMatchInfo = api;
+      if (KorAP.TreeMenu) {
+        KorAP.TreeMenu.hide();
+        KorAP.TreeMenu.element().remove();
+        KorAP.TreeMenu = undefined;
+      }
+    });
+
+    it('keeps only relation and tree layers in the Relations menu', function () {
+      const element = matchElementFactory();
+      element.setAttribute('data-available-info',
+        'corenlp/ne=tokens spacy/ne=spans qm/speech=spans base/s=spans test/e=spans ' +
+        'malt/d=rels corenlp/c=spans cnx/syn=spans');
+      document.body.appendChild(element);
+      try {
+        const m = matchClass.create(element);
+        m.open();
+        expect(element.querySelector('p.ref .spans')).toBe(null);
+        expect(element.querySelector('p.ref .info').textContent).toBe('Tokens/Spans');
+        element.querySelector('p.ref .tree').click();
+        const layerNames = [...KorAP.TreeMenu.element().querySelectorAll('li')]
+          .map(item => item.textContent).filter(text => text.includes('/'));
+        expect(layerNames).toEqual(['cnx/syn', 'corenlp/c', 'malt/d']);
+      }
+      finally {
+        element.remove();
+      }
+    });
+
+    it('keeps token annotations usable without a structured span response', function () {
+      const element = matchElementFactory();
+      element.setAttribute('data-available-info', 'qm/speech=spans tt/p=tokens base/s=spans');
+      const m = matchClass.create(element);
+      m.open();
+      KorAP.API.getMatchInfo = function (match, params, cb) {
+        if (params.spanView) {
+          // An older backend, and a response without usable offsets.
+          cb(params.layer === 's' ? {spanView: {spans: []}} : {});
+        }
+        else {
+          cb({snippet: '<mark><span title="tt/p:VVFIN">Go</span></mark>'});
+        }
+      };
+      element.querySelector('p.ref .info').click();
+      const table = element.querySelector('.matchtable table');
+      expect(table.querySelector('.span-annotations')).toBe(null);
+      const token = [...table.querySelectorAll('td')].find(cell => cell.textContent === 'VVFIN');
+      token.click();
+      expect(element.querySelector('p.query.fragment span:last-child').textContent).toBe('[tt/p=VVFIN]');
+    });
+
+    it('adds clickable spans across token columns and combines them with token examples', function () {
+      const element = matchElementFactory();
+      element.setAttribute('data-available-info',
+        'qm/speech=spans tt/p=tokens corenlp/ne=tokens test/ne=tokens base/s=spans ' +
+        'test/e=spans spacy/ne=spans corenlp/c=spans');
+      const m = matchClass.create(element);
+      m.open();
+      const spanRequests = [];
+      KorAP.API.getMatchInfo = function (match, params, cb) {
+        if (!params.spanView) {
+          cb({snippet: '<span title="tt/p:VVIMP">Go</span> ' +
+            '<mark><span title="tt/p:VVFIN">now</span></mark>' +
+            '<span title="tt/p:$.">!</span> ' +
+            '<span title="tt/p:VVIMP">Stay</span><span title="tt/p:$.">.</span>'});
+          return;
+        }
+        spanRequests.push([params.layer, params.foundry]);
+        cb({spanView: {
+          text: '😀 He Go now! Stay.',
+          matchStart: 8,
+          matchEnd: 11,
+          spans: [
+            {layer: 'qm/speech', label: 'direct', start: 2, end: 12},
+            {layer: 'qm/speech', label: 'direct', start: 13, end: 18},
+            {layer: 'corenlp/ne', label: 'LOC', start: 5, end: 11},
+            {layer: 'corenlp/ne', label: 'LOC:part', start: 8, end: 11},
+            {layer: 'spacy/ne', label: 'ORG', start: 13, end: 17},
+            {layer: 'base/s', label: 's', start: 5, end: 12},
+            {layer: 'base/s', label: 'p', start: 5, end: 18},
+            {layer: 'test/e', label: 'event', start: 13, end: 18}
+          ].filter(span => span.layer.endsWith('/' + params.layer))
+        }});
+      };
+
+      expect(element.querySelector('p.ref .spans')).toBe(null);
+      element.querySelector('p.ref .info').click();
+      expect(spanRequests).toEqual([
+        ['speech', ['qm']], ['s', ['base']], ['e', ['test']],
+        ['ne', ['spacy', 'corenlp', 'test']]
+      ]);
+      const table = element.querySelector('.matchtable table');
+      expect(table.tBodies[0].classList.contains('span-annotations')).toBe(false);
+      expect(table.tBodies[table.tBodies.length - 1].classList.contains('span-annotations')).toBe(true);
+      const speech = table.querySelectorAll('.span-annotation[data-span-layer="qm/speech"]');
+      expect([...speech].map(cell => cell.colSpan)).toEqual([3, 2]);
+      expect(speech[0].classList.contains('continues-left')).toBe(true);
+      expect(speech[1].classList.contains('continues-right')).toBe(false);
+      expect(table.querySelectorAll('.span-annotation[data-span-layer="base/s"]').length).toBe(1);
+      expect(table.querySelectorAll('.span-annotation[data-span-layer="corenlp/ne"]').length).toBe(2);
+      expect(table.querySelectorAll('.span-annotation[data-span-layer="spacy/ne"]').length).toBe(1);
+      expect(table.querySelectorAll('.span-annotation[data-span-layer="test/ne"]').length).toBe(0);
+      const eventSpan = table.querySelector('.span-annotation[data-span-layer="test/e"]');
+      expect(eventSpan.colSpan).toBe(2);
+      const fragment = () => element.querySelector('p.query.fragment span:last-child').textContent;
+      speech[0].querySelector('button').click();
+      expect(fragment()).toBe('<qm/speech=direct>');
+      expect(speech[0].querySelector('button').getAttribute('aria-pressed')).toBe('true');
+      const pos = [...table.querySelectorAll('td')].find(cell => cell.textContent === 'VVFIN');
+      pos.click();
+      expect(fragment()).toBe('focus(contains(<qm/speech=direct>, {[tt/p=VVFIN]}))');
+      pos.click();
+      speech[1].querySelector('button').click();
+      expect(fragment()).toBe('<qm/speech=direct><qm/speech=direct>');
+      speech[0].querySelector('button').click();
+      speech[1].querySelector('button').click();
+      const entity = table.querySelector('.span-annotation[data-span-value="LOC:part"]');
+      entity.querySelector('button').click();
+      expect(fragment()).toBe('<corenlp/ne=LOC:part>');
+      entity.querySelector('button').click();
+      eventSpan.querySelector('button').click();
+      expect(fragment()).toBe('<test/e=event>');
     });
   });
 

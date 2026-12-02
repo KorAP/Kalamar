@@ -52,6 +52,43 @@ define(['util'], function () {
     };
   };
 
+  // Compose selected token and span intervals. Nested selections constrain the
+  // enclosing span; disjoint selections form a sequence with token gaps.
+  function _sequence (items) {
+    const remaining = items.slice().sort((a, b) => a.start - b.start || b.end - a.end);
+    const sequence = [];
+    while (remaining.length) {
+      const item = remaining.shift();
+      let query = item.query;
+      const children = [];
+      for (let i = remaining.length - 1; i >= 0; i--) {
+        if (remaining[i].end <= item.end)
+          children.push(remaining.splice(i, 1)[0]);
+      }
+      if (children.length)
+        query = 'contains(' + query + ', ' + _sequence(children) + ')';
+
+      const last = sequence[sequence.length - 1];
+      if (last && last.end > item.start) {
+        last.query = 'overlaps(' + last.query + ', ' + query + ')';
+      }
+      else {
+        sequence.push({start: item.start, end: item.end, query: query});
+      }
+    }
+
+    let result = '';
+    sequence.forEach((item, i) => {
+      if (i) {
+        const gap = item.start - sequence[i - 1].end;
+        if (gap > 0)
+          result += gap === 1 ? '[]' : '[]{' + gap + '}';
+      }
+      result += item.query;
+    });
+    return result;
+  }
+
   return {
 
     /**
@@ -74,6 +111,7 @@ define(['util'], function () {
 
       // Collect the token sequence in an array
       t._query = []
+      t._spans = new Map();
 
       // Get the match table
       t._matchTable = matchTable;
@@ -116,6 +154,16 @@ define(['util'], function () {
 
         // Get target event
         const target = event.target;
+
+        // Span cells occupy a range of columns, not a single token.
+        const spanCell = target.closest('td.span-annotation');
+        if (spanCell) {
+          this.toggleSpan(spanCell);
+          event.stopPropagation();
+          return;
+        }
+        if (target.closest('tr.span-row'))
+          return;
 
         let head, foundry, layer, i, sib, annotation;
 
@@ -368,38 +416,41 @@ define(['util'], function () {
       };
     },
 
+    toggleSpan : function (cell) {
+      if (this._spans.has(cell)) {
+        this._spans.delete(cell);
+      }
+      else {
+        const value = cell.dataset.spanValue;
+        const label = /^[\w:-]+$/.test(value) ? value :
+          "'" + value.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+        this._spans.set(cell, {
+          start: Number(cell.dataset.spanStart),
+          end: Number(cell.dataset.spanEnd),
+          query: '<' + cell.dataset.spanLayer + '=' + label + '>'
+        });
+      }
+      const chosen = this._spans.has(cell);
+      cell.classList.toggle('chosen', chosen);
+      cell.querySelector('button').setAttribute('aria-pressed', String(chosen));
+      this.show();
+    },
+
 
     // Stringify annotation
     toString : function () {
-      let str = '';
-      let distance = 0;
-
-      // This needs to take undefined tokens into account, therefore
-      // forEach() is not an option
-      let token;
-      for (let i = 0; i < this._query.length; i++) {
-        token = this._query[i];
-
-        // Token is defined
-        if (token !== undefined) {
-          if (distance > 0) {
-            str += '[]';
-            if (distance > 1) {
-              str += '{' + distance + '}';
-            };
-            distance = 0;
-          };
-          
-          str += '[' + token.sort().join(" & ") + ']';
-        }
-
-        // Token is not defined - but distances count
-        else if (str !== '') {
-          distance++;
-        };
-      };
-
-      return str;
+      const tokens = [];
+      this._query.forEach((token, index) => {
+        if (token)
+          tokens.push({start: index, end: index + 1, query: '[' + token.sort().join(' & ') + ']'});
+      });
+      const spans = [...this._spans.values()];
+      if (spans.length === 1 && tokens.length &&
+          tokens.every(token => spans[0].start <= token.start && token.end <= spans[0].end)) {
+        // Keep a token hit selectable within the chosen span.
+        return 'focus(contains(' + spans[0].query + ', {' + _sequence(tokens) + '}))';
+      }
+      return _sequence(spans.concat(tokens));
     },
 
 

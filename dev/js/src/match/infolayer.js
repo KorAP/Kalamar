@@ -51,6 +51,15 @@ define(function () {
 	      t.type = 'tokens';
 
       return t;
+    },
+
+    /**
+     * Flat span layers shown in the token table. Older indexes may advertise
+     * named entities as tokens even when they also contain indexed spans.
+     */
+    isTableSpan : function () {
+      return (this.type === 'spans' && ['speech', 's', 'e', 'ne'].includes(this.layer)) ||
+        (this.type === 'tokens' && this.layer === 'ne');
     }
   };
 });

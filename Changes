@@ -1,3 +1,11 @@
+0.67.0-beta.10
+        - Display direct speech, sentences, events and named entities in the
+          combined Tokens/Spans match table as compact, clickable multi-column
+          annotations with centred labels. Combine span and token annotations
+          in query by example. Keep constituency trees and dependency arcs
+          under Relations. Requires Krill's structured match-info span response
+          (#286, #287).
+
 0.67.0-beta.7
         - Suggest short standard named-entity tags (LOC, MISC, ORG, PER)
           for corenlp/ne in the annotation assistant (kupietz; with AI

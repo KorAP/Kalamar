@@ -489,6 +489,8 @@ sub match_info {
   $v->optional('foundry');
   $v->optional('layer');
   $v->optional('spans')->in(qw/true false/);
+  $v->optional('show-tokens')->in(qw/true false/);
+  $v->optional('show-snippet')->in(qw/true false/);
   $v->optional('extended', 'trim');
   $v->optional('response-pipe', 'trim');
 
@@ -521,10 +523,14 @@ sub match_info {
   my $foundry = '*';
   my %query = (foundry => '*');
   if ($v->param('foundry')) {
-    $query{foundry} = $v->param('foundry');
+    $query{foundry} = $v->every_param('foundry');
     $query{layer} = $v->param('layer') if $v->param('layer');
     $query{spans} = $v->param('spans') if $v->param('spans');
   };
+
+  foreach my $option (qw/show-tokens show-snippet/) {
+    $query{$option} = $v->param($option) if defined $v->param($option);
+  }
 
   if (defined $v->param('extended') && $v->param('extended') ne '') {
     $query{extended} = $v->param('extended');
@@ -806,6 +812,7 @@ The following parameters are supported.
 =item B<foundry>
 
 Expects a foundry definition for retrieved information.
+Repeat the parameter to request multiple foundries.
 If not given, returns all annotations for the match.
 If given, returns only given layer information for the defined foundry.
 
@@ -825,6 +832,13 @@ B<This parameter is experimental and may change without warnings!>
 
 Boolean value - either C<true> or C<false> - indicating, whether span information
 (i.e. for tree structures) should be retrieved.
+
+=item B<show-tokens>, B<show-snippet>
+
+Boolean values forwarded to the backend. Request tokens and disable the
+HTML snippet with C<show-tokens=true&show-snippet=false>. With C<spans=true>
+and a selected foundry and layer, supported backends also return C<spanView>
+with indexed ranges and available span layers.
 
 =item B<extended>
 

@@ -62,14 +62,14 @@ define(['lib/intro', 'vc', 'hint', 'menu', 'vc/doc', 'vc/docgroup'],
   loc.TOUR_metadatab =  loc.TOUR_metadatab || "Click here to display the metadata.";
   loc.TOUR_metadatati = loc.TOUR_metadatati || "Metadata (2)";
   loc.TOUR_metadata = loc.TOUR_metadata || "Display of metadata";
-  loc.TOUR_tokenbti = loc.TOUR_tokenbti || "Token Annotations";
-  loc.TOUR_tokenb = loc.TOUR_tokenb || "Click here to show the token annotations.";
+  loc.TOUR_tokenbti = loc.TOUR_tokenbti || "Token and Span Annotations";
+  loc.TOUR_tokenb = loc.TOUR_tokenb || "Click Tokens/Spans to show token annotations and flat spans such as sentences, entities and direct speech.";
   loc.TOUR_tokenti = loc.TOUR_tokenti || "Annotations";
   loc.TOUR_token = loc.TOUR_token || "KorAP supports multiple annotations.";
   loc.TOUR_treebti = loc.TOUR_treebti || "Relational Annotations (1)";
   loc.TOUR_treeb = loc.TOUR_treeb || "Click here to display relational annotations.";
   loc.TOUR_treeti = loc.TOUR_treeti || "Relational Annotations (2)"
-  loc.TOUR_tree = loc.TOUR_tree || "Relational annotations can be displayed as tree and arch views."
+  loc.TOUR_tree = loc.TOUR_tree || "This menu shows dependency arcs and constituency trees."
   loc.TOUR_tourdone = loc.TOUR_tourdone || "Have fun with KorAP!";
 
   

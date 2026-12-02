@@ -30,7 +30,7 @@ define(function () {
 
   // Match view
   loc.ADDTREE   = 'Relationen';
-  loc.SHOWANNO  = 'Token';
+  loc.SHOWANNO  = 'Token/Spannen';
   loc.SHOWINFO  = 'Informationen';
   loc.CLOSE     = 'Schließen';
   loc.MINIMIZE  = 'Zuklappen';
@@ -109,15 +109,15 @@ define(function () {
   loc.TOUR_metadatab = "Klicken Sie hier um die Metadaten anzuzeigen.";
   loc.TOUR_metadatati = "Metadaten (2)";
   loc.TOUR_metadata = "Anzeige der Metadaten";
-  loc.TOUR_tokenbti ="Token-Annotationen";
-  loc.TOUR_tokenb = "Um die Token-Annotationen anzuzeigen, wählen Sie diesen Button.";
+  loc.TOUR_tokenbti ="Token- und Spannenannotationen";
+  loc.TOUR_tokenb = "Unter „Token/Spannen“ werden Token-Annotationen sowie flache Spannen wie Sätze, Entitäten und direkte Rede angezeigt.";
   loc.TOUR_tokenti = "Annotationen"; 
   loc.TOUR_token = "KorAP unterstützt multiple Annotationen.";
   //HK TODO kein schöner Titel
   loc.TOUR_treebti ="Relationen (1)";
   loc.TOUR_treeb = "Unter \"" + loc.ADDTREE + "\" ist eine Auswahl weiterer Ansichten möglich.";
   loc.TOUR_treeti = "Relationen (2)";
-  loc.TOUR_tree = "Diese können als Baum- oder Bogenansichten angezeigt werden.";
+  loc.TOUR_tree = "Hier werden Dependenzbögen und Konstituentenbäume angezeigt.";
   loc.TOUR_tourdone = "Viel Spaß mit KorAP!";
 
   // Pagination panel
