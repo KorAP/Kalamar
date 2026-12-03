@@ -1,6 +1,7 @@
 import viewClass from '../view.js';
 import matchTreeHierarchyClass from '../../match/treehierarchy.js';
 import matchTreeArcClass from '../../match/treearc.js';
+import queryCreatorClass from '../../match/match/querycreator.js';
 import '../../util/util.js';
 
   const d = document;
@@ -56,6 +57,9 @@ import '../../util/util.js';
       // Get tree data async
       this.getData(foundry, layer, type, function (treeObj) {
 
+        if (!that._match)
+          return;
+
         matchtree.classList.remove('loading');
 
         // Something went wrong - probably log!!!
@@ -64,6 +68,11 @@ import '../../util/util.js';
           tree.addT('No data available.');
         }
         else {
+          that._treeObj = treeObj;
+          if (type === 'rels' && layer === 'd') {
+            const fragment = queryCreatorClass.createFragment(matchtree, () => treeObj.queryByExample());
+            treeObj.enableQueryByExample(foundry, layer, () => fragment.show());
+          }
           tree.appendChild(treeObj.element());
           treeObj.show();
 
@@ -155,6 +164,9 @@ import '../../util/util.js';
 
     // Delete circular references
     onClose () {
+      if (this._treeObj && this._treeObj.destroy)
+        this._treeObj.destroy();
+      this._treeObj = undefined;
       this._match = undefined;
     }
   }

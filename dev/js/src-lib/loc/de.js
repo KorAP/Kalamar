@@ -37,6 +37,9 @@ window.KorAP = window.KorAP || {};
   loc.SHOW_KQ      = 'zeige KoralQuery';
   loc.SHOW_META    = 'Metadaten';
   loc.NEW_QUERY = 'Neue Anfrage';
+  loc.RELATION_QUERY = 'Dependenz für eine Anfrage auswählen';
+  loc.RELATION_ENDPOINT = 'Wort in der Dependenzanfrage festlegen';
+  loc.RELATION_QUERY_HINT = 'Dependenzbogen oder Label anklicken; anschließend bei Bedarf die beiden Wörter auswählen.';
   
   //Corpus statistic
   loc.SHOW_STAT = 'Korpusstatistik';

@@ -4,6 +4,7 @@
 
 import { describe, it, expect } from 'vitest';
 import qcClass from '../match/querycreator.js';
+import queryUtil from '../match/queryutil.js';
 
 if (HTMLElement.prototype.innerText === undefined) {
   Object.defineProperty(HTMLElement.prototype, 'innerText', {
@@ -189,6 +190,15 @@ describe('KorAP.QueryCreator', function () {
       ).toThrow(new Error("Requires element"));
 
       expect(new qcClass(matchTableFactory()).toString()).toEqual("");
+    });
+
+    it('quotes literal labels without changing key:value annotation syntax', function () {
+      expect(queryUtil.literal('Ärger')).toBe('Ärger');
+      expect(queryUtil.literal('LOC:part')).toBe("'LOC:part'");
+      expect(queryUtil.literal('nsubj:pass')).toBe("'nsubj:pass'");
+      expect(queryUtil.literal('case:nom', 'term')).toBe('case:nom');
+      expect(queryUtil.literal("O'Neil")).toBe("'O\\'Neil'");
+      expect(queryUtil.literal('a\\b')).toBe("'a\\\\b'");
     });
 
     it('should listen to click events', function () {

@@ -6,6 +6,7 @@
  * @author Nils Diewald
  */
 import '../../util/util.js';
+import queryUtil from './queryutil.js';
 
   /*
    * TODO:
@@ -18,16 +19,8 @@ import '../../util/util.js';
   const loc = KorAP.Locale;
   loc.NEW_QUERY = loc.NEW_QUERY || 'New Query';
 
-  const esc = RegExp("^(?:[^ \:\.\'\\\\\|\&,\*]+:)?[^ \:\.\'\\\\\|\&,\*]+$");
-  
-  function _getKeyValue (keyValue) {
-    if (keyValue.match(esc) === null) {
-      return "'" + keyValue.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
-    };
-    return keyValue;
-  };
-  
   function _getAnnotation (prefix, target) {
+    const type = prefix === 'orth=' ? 'literal' : 'term';
 
     // Complex annotation
     if (target.childNodes.length > 1) {
@@ -36,7 +29,7 @@ import '../../util/util.js';
       // Iterate over alternative annotations
       target.childNodes.forEach(function (item) {
         if (item.nodeType === 3)
-          orGroup.push(prefix + _getKeyValue(item.data));
+          orGroup.push(prefix + queryUtil.literal(item.data, type));
       });
       return '(' + orGroup.sort().join(' | ') + ')';
     }
@@ -46,7 +39,7 @@ import '../../util/util.js';
       if (target.innerText == '')
         return '';
 
-      return prefix + _getKeyValue(target.innerText);
+      return prefix + queryUtil.literal(target.innerText, type);
     };
   };
 
@@ -75,16 +68,7 @@ function _sequence (items) {
     }
   }
 
-  let result = '';
-  sequence.forEach((item, i) => {
-    if (i) {
-      const gap = item.start - sequence[i - 1].end;
-      if (gap > 0)
-        result += gap === 1 ? '[]' : '[]{' + gap + '}';
-    }
-    result += item.query;
-  });
-  return result;
+  return queryUtil.join(sequence);
 }
 
 export default class QueryCreator {
@@ -94,6 +78,13 @@ export default class QueryCreator {
      */
     constructor (matchTable) {
       return this._init(matchTable);
+    }
+
+    // Reuse the query fragment and search-bar action for other match views.
+    static createFragment (anchor, query) {
+      const fragment = Object.create(QueryCreator.prototype);
+      fragment.toString = query;
+      return fragment._initFragment(anchor);
     }
 
     // Initialize query creator
@@ -111,13 +102,17 @@ export default class QueryCreator {
       t._query = []
       t._spans = new Map();
 
-      // Get the match table
-      t._matchTable = matchTable;
-
       // Listen on the match table
-      t._matchTable.addEventListener(
+      matchTable.addEventListener(
         "click", t.clickOnAnno.bind(t), false
       );
+
+      return t._initFragment(matchTable);
+    }
+
+    _initFragment (anchor) {
+      const t = this;
+      t._anchor = anchor;
 
       // Initialize element
       const e = t._el = document.createElement('p');
@@ -130,7 +125,9 @@ export default class QueryCreator {
       t._queryFragment = e.addE('span');
 
       // Event when the query fragment is clicked
-      e.addEventListener('click', t.toQueryBar.bind(t), 1);
+      e.tabIndex = 0;
+      e.setAttribute('role', 'button');
+      queryUtil.activate(e, t.toQueryBar.bind(t));
 
       // Get some basic information - see tutorial.js
       // TODO:
@@ -371,7 +368,7 @@ export default class QueryCreator {
 
       const t = this;
       const str = t.toString();
-      const m = t._matchTable;
+      const m = t._anchor;
 
       // Fragment is empty
       if (str === '') {
@@ -420,9 +417,7 @@ export default class QueryCreator {
         this._spans.delete(cell);
       }
       else {
-        const value = cell.dataset.spanValue;
-        const label = /^[\w:-]+$/.test(value) ? value :
-          "'" + value.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+        const label = queryUtil.literal(cell.dataset.spanValue);
         this._spans.set(cell, {
           start: Number(cell.dataset.spanStart),
           end: Number(cell.dataset.spanEnd),
@@ -457,7 +452,7 @@ export default class QueryCreator {
     toQueryBar (e) {
       const t = this;
 
-      if (t._ql === undefined || t._q === undefined || t._ql === null) {
+      if (!t._ql || !t._q) {
         console.log('No query language object defined');
         return;
       };
