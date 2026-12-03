@@ -21,7 +21,9 @@ define(['util', 'match/queryutil'], function (_, queryUtil) {
   loc.NEW_QUERY = loc.NEW_QUERY || 'New Query';
 
   function _getAnnotation (prefix, target) {
-    const type = prefix === 'orth=' ? 'literal' : 'term';
+    // Only morphological annotations have key:value syntax. A colon in
+    // other layers (e.g. a lemma) is part of the literal annotation.
+    const type = prefix.endsWith('/m=') ? 'term' : 'literal';
 
     // Complex annotation
     if (target.childNodes.length > 1) {
@@ -37,10 +39,11 @@ define(['util', 'match/queryutil'], function (_, queryUtil) {
 
     // Simple annotation
     else {
-      if (target.innerText == '')
+      const value = target.textContent;
+      if (value === '')
         return '';
 
-      return prefix + queryUtil.literal(target.innerText, type);
+      return prefix + queryUtil.literal(value, type);
     };
   };
 
@@ -149,7 +152,7 @@ define(['util', 'match/queryutil'], function (_, queryUtil) {
       if (event.target !== event.currentTarget) {
 
         // Get target event
-        const target = event.target;
+        let target = event.target;
 
         // Span cells occupy a range of columns, not a single token.
         const spanCell = target.closest('td.span-annotation');
@@ -165,7 +168,7 @@ define(['util', 'match/queryutil'], function (_, queryUtil) {
 
         if (target.tagName == 'TD') {
 
-          if (target.innerText == '' || target.classList.contains("notinindex"))
+          if (target.textContent === '' || target.classList.contains("notinindex"))
             return;
 
           if (target.classList.contains('matchkeyvalues'))
@@ -198,7 +201,7 @@ define(['util', 'match/queryutil'], function (_, queryUtil) {
         // The annotation is part of a key-value-pair
         else if (target.tagName == 'SPAN' || target.tagName == 'DIV') {
 
-          if (target.innerText == '' || target.classList.contains("notinindex"))
+          if (target.textContent === '' || target.classList.contains("notinindex"))
             return;
 
           if (target.tagName == 'SPAN') {

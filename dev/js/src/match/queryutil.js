@@ -1,17 +1,31 @@
 "use strict";
 
 define(function () {
-  // Token annotation terms may contain a key:value pair; span and relation
-  // labels and surface words are literal keys, including any colons.
-  const unquoted = {
-    term: /^(?:[^ :.'\\|&,*]+:)?[^ :.'\\|&,*]+$/,
-    literal: /^[\p{L}\p{N}_-]+$/u
-  };
+  // Be conservative about bare Poliqarp+ keys, including the reserved
+  // lexer words (POSITION_OP, RELATION_OP, MATCH_OP, etc.).
+  const unquoted = /^[\p{L}\p{N}_-]+$/u;
+  const reserved = new Set([
+    'contains', 'startswith', 'startsWith', 'endswith', 'endsWith',
+    'matches', 'overlaps', 'dominates', 'dependency', 'relatesTo',
+    'focus', 'split', 'submatch', 'within', 'meta'
+  ]);
+  const isBare = value => unquoted.test(value) && !reserved.has(value);
 
   return {
     literal : function (value, type = 'literal') {
-      return unquoted[type].test(value) ? value :
-        "'" + value.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+      if (isBare(value))
+        return value;
+
+      // Morphology values may be key:value pairs. Preserve them only when
+      // both parts are valid bare keys; Poliqarp+ cannot quote the value
+      // part separately. A verbatim key preserves the entire indexed term.
+      if (type === 'term') {
+        const parts = value.split(':');
+        if (parts.length === 2 && parts.every(isBare))
+          return value;
+      }
+
+      return "'" + value.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
     },
 
     activate : function (element, callback) {

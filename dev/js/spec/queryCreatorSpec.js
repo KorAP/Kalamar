@@ -70,7 +70,7 @@ function matchTableComplexFactory () {
     "      <tbody>" +
     "        <tr tabindex=\"0\">" +
     "          <th>corenlp</th>" +
-    "          <th>p</th>" +
+    "          <th>m</th>" +
     "          <td>ART</td>" +
     "          <td class=\"notinindex\">ADJA</td>" +
     "          <td>ADJA<br>ADJD</td>" +
@@ -82,7 +82,7 @@ function matchTableComplexFactory () {
     "        </tr>" +
     "        <tr tabindex=\"0\">" +
     "          <th>opennlp</th>" +
-    "          <th>p</th>" +
+    "          <th>m</th>" +
     "          <td class=\"matchkeyvalues\">" +
     "            <div>case:nom</div>" +
     "            <div>gender:masc</div>" +
@@ -177,8 +177,105 @@ define(['match/querycreator', 'match/queryutil'], function (qcClass, queryUtil) 
       expect(queryUtil.literal('LOC:part')).toBe("'LOC:part'");
       expect(queryUtil.literal('nsubj:pass')).toBe("'nsubj:pass'");
       expect(queryUtil.literal('case:nom', 'term')).toBe('case:nom');
+      expect(queryUtil.literal('case:nom')).toBe("'case:nom'");
+      expect(queryUtil.literal('case:contains', 'term')).toBe("'case:contains'");
+      expect(queryUtil.literal('meta:nom', 'term')).toBe("'meta:nom'");
+      expect(queryUtil.literal('case:a/x', 'term')).toBe("'case:a/x'");
+      expect(queryUtil.literal('case:', 'term')).toBe("'case:'");
+      expect(queryUtil.literal('case:a:b', 'term')).toBe("'case:a:b'");
       expect(queryUtil.literal("O'Neil")).toBe("'O\\'Neil'");
       expect(queryUtil.literal('a\\b')).toBe("'a\\\\b'");
+      expect(queryUtil.literal('a\\')).toBe("'a\\\\'");
+      expect(queryUtil.literal("a\\'b")).toBe("'a\\\\\\'b'");
+    });
+
+    it('quotes syntax characters and reserved words in literal and annotation keys', function () {
+      // All ASCII punctuation except hyphen and underscore, both isolated
+      // and inside a word. Apostrophes and backslashes need escaping too.
+      for (let code = 33; code <= 126; code++) {
+        const char = String.fromCharCode(code);
+        if (/[a-zA-Z0-9_-]/.test(char))
+          continue;
+        const escaped = char === "'" || char === '\\' ? '\\' + char : char;
+        for (const type of ['literal', 'term']) {
+          expect(queryUtil.literal(char, type)).toBe("'" + escaped + "'");
+          if (char !== ':' || type === 'literal')
+            expect(queryUtil.literal('a' + char + 'b', type)).toBe("'a" + escaped + "b'");
+        }
+      }
+      [
+        'contains', 'startswith', 'startsWith', 'endswith', 'endsWith',
+        'matches', 'overlaps', 'dominates', 'dependency', 'relatesTo',
+        'focus', 'split', 'submatch', 'within', 'meta',
+        'a/i', 'a/I', 'a/x', 'a/X', 'a/ix', 'a/xi',
+        'a b', 'a\tb', 'a\nb', 'a\rb', 'a\u00a0b', 'e\u0301', '😀'
+      ].forEach(value => {
+        expect(queryUtil.literal(value)).toBe("'" + value + "'");
+        expect(queryUtil.literal(value, 'term')).toBe("'" + value + "'");
+      });
+      ['Straße', 'Ärger', '漢字', '123', 'a_b', 'a-b', 'contains2'].forEach(value => {
+        expect(queryUtil.literal(value)).toBe(value);
+        expect(queryUtil.literal(value, 'term')).toBe(value);
+      });
+    });
+
+    it('creates exact literal queries when clicking surface words and annotations', function () {
+      const matchTable = matchTableFactory();
+      document.body.appendChild(matchTable.parentNode);
+      try {
+        const qc = qcClass.create(matchTable);
+        qc._q = document.createElement('input');
+        qc._q.type = 'search';
+        qc._ql = document.createElement('select');
+        qc._ql.add(new Option('Poliqarp+', 'poliqarp'));
+        const orth = matchTable.querySelector('thead th:nth-child(3)');
+        const anno = matchTable.querySelector('tbody td');
+        [
+          ['[', "'['"], [']', "']'"], ['(', "'('"], ['!', "'!'"],
+          ['a/x', "'a/x'"], ['a:i', "'a:i'"], ['within', "'within'"],
+          ['"', "'\"'"], ["'", "'\\''"], ['\\', "'\\\\'"],
+          ["a\\'b", "'a\\\\\\'b'"], ['a\tb', "'a\tb'"],
+          ['a  b', "'a  b'"]
+        ].forEach(([value, expected]) => {
+          [[orth, 'orth'], [anno, 'corenlp/p']].forEach(([cell, layer]) => {
+            cell.textContent = value;
+            cell.click();
+            expect(qc.toString()).toBe('[' + layer + '=' + expected + ']');
+            qc.element().click();
+            expect(qc._q.value).toBe(qc.toString());
+            cell.click();
+            expect(qc.toString()).toBe('');
+          });
+        });
+
+        // Alternatives must be quoted independently, including a colon
+        // that is part of a non-morphological annotation.
+        anno.innerHTML = 'a:b<br>contains<br>+';
+        anno.click();
+        expect(qc.toString()).toBe("[(corenlp/p='+' | corenlp/p='a:b' | corenlp/p='contains')]");
+        anno.click();
+        expect(qc.toString()).toBe('');
+      }
+      finally {
+        matchTable.parentNode.remove();
+      }
+    });
+
+    it('preserves morphology pairs and quotes syntax in their values', function () {
+      const matchTable = matchTableComplexFactory();
+      const qc = qcClass.create(matchTable);
+      const pair = matchTable.querySelector('tbody tr:nth-child(1) td.matchkeyvalues div');
+      pair.textContent = 'case:nom';
+      pair.click();
+      expect(qc.toString()).toBe('[corenlp/m=case:nom]');
+      pair.click();
+      pair.textContent = 'case:within';
+      pair.click();
+      expect(qc.toString()).toBe("[corenlp/m='case:within']");
+      pair.click();
+      pair.innerHTML = '<span>case:a/b</span>';
+      pair.firstChild.click();
+      expect(qc.toString()).toBe("[corenlp/m='case:a/b']");
     });
 
     it('should listen to click events', function () {
@@ -554,14 +651,14 @@ define(['match/querycreator', 'match/queryutil'], function (qcClass, queryUtil) 
       expect(cell.classList.contains("chosen")).toBe(false);
       cell.click();
       expect(cell.classList.contains("chosen")).toBe(true);
-      expect(qc.toString()).toEqual("[orth='lebende und sterbende'][corenlp/p=case:nom]");
+      expect(qc.toString()).toEqual("[orth='lebende und sterbende'][corenlp/m=case:nom]");
 
       cell = matchTable.querySelector("tbody > tr:nth-child(1) > td:nth-child(6) > div:nth-child(3)");
       expect(cell.innerString()).toEqual('number:sg');
       expect(cell.classList.contains("chosen")).toBe(false);
       cell.click();
       expect(cell.classList.contains("chosen")).toBe(true);
-      expect(qc.toString()).toEqual("[orth='lebende und sterbende'][corenlp/p=case:nom & corenlp/p=number:sg]");
+      expect(qc.toString()).toEqual("[orth='lebende und sterbende'][corenlp/m=case:nom & corenlp/m=number:sg]");
       let cell2 = cell;
 
       cell = matchTable.querySelector("tbody > tr:nth-child(1) > td:nth-child(6) > div:nth-child(2)");
@@ -569,7 +666,7 @@ define(['match/querycreator', 'match/queryutil'], function (qcClass, queryUtil) 
       expect(cell.classList.contains("chosen")).toBe(false);
       cell.click();
       expect(cell.classList.contains("chosen")).toBe(true);
-      expect(qc.toString()).toEqual("[orth='lebende und sterbende'][(corenlp/p=gender:fem | corenlp/p=gender:masc) & corenlp/p=case:nom & corenlp/p=number:sg]");
+      expect(qc.toString()).toEqual("[orth='lebende und sterbende'][(corenlp/m=gender:fem | corenlp/m=gender:masc) & corenlp/m=case:nom & corenlp/m=number:sg]");
       let cell3 = cell;
 
       // Remove cell again
@@ -578,7 +675,7 @@ define(['match/querycreator', 'match/queryutil'], function (qcClass, queryUtil) 
       expect(cell.classList.contains("chosen")).toBe(true);
       cell.click();
       expect(cell.classList.contains("chosen")).toBe(false);
-      expect(qc.toString()).toEqual("[orth='lebende und sterbende'][(corenlp/p=gender:fem | corenlp/p=gender:masc) & corenlp/p=case:nom]");
+      expect(qc.toString()).toEqual("[orth='lebende und sterbende'][(corenlp/m=gender:fem | corenlp/m=gender:masc) & corenlp/m=case:nom]");
 
       // Remove cell again
       cell = cell3;
@@ -586,7 +683,7 @@ define(['match/querycreator', 'match/queryutil'], function (qcClass, queryUtil) 
       expect(cell.classList.contains("chosen")).toBe(true);
       cell.click();
       expect(cell.classList.contains("chosen")).toBe(false);
-      expect(qc.toString()).toEqual("[orth='lebende und sterbende'][corenlp/p=case:nom]");
+      expect(qc.toString()).toEqual("[orth='lebende und sterbende'][corenlp/m=case:nom]");
     });
 
 
@@ -619,10 +716,10 @@ define(['match/querycreator', 'match/queryutil'], function (qcClass, queryUtil) 
       expect(corenlpRow.querySelector("td:nth-child(6) div:nth-child(3).chosen")).toBeTruthy();
 
       expect(qc.toString()).toEqual(
-        "[corenlp/p=ART]"+
-          "[corenlp/p=ADJA]"+
-          "[(corenlp/p=ADJA | corenlp/p=ADJD)]"+
-          "[(corenlp/p=gender:fem | corenlp/p=gender:masc) & corenlp/p=case:nom & corenlp/p=number:sg]"
+        "[corenlp/m=ART]"+
+          "[corenlp/m=ADJA]"+
+          "[(corenlp/m=ADJA | corenlp/m=ADJD)]"+
+          "[(corenlp/m=gender:fem | corenlp/m=gender:masc) & corenlp/m=case:nom & corenlp/m=number:sg]"
       );
     });
 
@@ -631,14 +728,14 @@ define(['match/querycreator', 'match/queryutil'], function (qcClass, queryUtil) 
       var qc = qcClass.create(matchTable);
       expect(qc.toString()).toEqual("");
 
-      // TODO:
-      // This does not respect keys vs values at the moment, but neither does Koral
+      // The grammar cannot quote the value part of a key:value pair
+      // separately, so match the entire indexed term verbatim.
       let cell = matchTable.querySelector("tbody > tr:nth-child(2) > td > div:nth-child(4)");
       expect(cell.innerString()).toEqual("morphemes:.::_SORSZ \\ZERO::NOM 'period::PUNCT'");
       expect(cell.classList.contains("chosen")).toBe(false);
       cell.click();
       expect(cell.classList.contains("chosen")).toBeTruthy();
-      expect(qc.toString()).toEqual("[opennlp/p='morphemes:.::_SORSZ \\\\ZERO::NOM \\\'period::PUNCT\\\'']");
+      expect(qc.toString()).toEqual("[opennlp/m='morphemes:.::_SORSZ \\\\ZERO::NOM \\\'period::PUNCT\\\'']");
       cell.click()
       expect(cell.classList.contains("chosen")).toBe(false);
       expect(qc.toString()).toEqual("");
@@ -687,7 +784,7 @@ define(['match/querycreator', 'match/queryutil'], function (qcClass, queryUtil) 
       expect(cell.classList.contains("chosen")).toBe(false);
       cell.click();
       expect(cell.classList.contains("chosen")).toBeTruthy();
-      expect(qc.toString()).toEqual("[opennlp/p='morphemes:ZERO::NOM']");
+      expect(qc.toString()).toEqual("[opennlp/m='morphemes:ZERO::NOM']");
       cell.click()
       expect(cell.classList.contains("chosen")).toBe(false);
       expect(qc.toString()).toEqual("");
