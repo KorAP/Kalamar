@@ -445,7 +445,7 @@ import KorAP from '../util/util.js';
           doe.querySelector(".tree").click();
           let collect =  document.querySelectorAll(".button-group-list")[0].querySelectorAll('li');
           for(let i = 0;  i < collect.length; i++){
-            if (collect[i].innerText == loc.TOUR_Relations) {
+            if (collect[i].textContent.trim() == loc.TOUR_Relations) {
               collect[i].click();
               break;
             }
