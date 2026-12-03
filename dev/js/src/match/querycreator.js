@@ -7,7 +7,7 @@
  */
 "use strict";
 
-define(['util'], function () {
+define(['util', 'match/queryutil'], function (_, queryUtil) {
 
   /*
    * TODO:
@@ -20,16 +20,8 @@ define(['util'], function () {
   const loc = KorAP.Locale;
   loc.NEW_QUERY = loc.NEW_QUERY || 'New Query';
 
-  const esc = RegExp("^(?:[^ \:\.\'\\\\\|\&,\*]+:)?[^ \:\.\'\\\\\|\&,\*]+$");
-  
-  function _getKeyValue (keyValue) {
-    if (keyValue.match(esc) === null) {
-      return "'" + keyValue.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
-    };
-    return keyValue;
-  };
-  
   function _getAnnotation (prefix, target) {
+    const type = prefix === 'orth=' ? 'literal' : 'term';
 
     // Complex annotation
     if (target.childNodes.length > 1) {
@@ -38,7 +30,7 @@ define(['util'], function () {
       // Iterate over alternative annotations
       target.childNodes.forEach(function (item) {
         if (item.nodeType === 3)
-          orGroup.push(prefix + _getKeyValue(item.data));
+          orGroup.push(prefix + queryUtil.literal(item.data, type));
       });
       return '(' + orGroup.sort().join(' | ') + ')';
     }
@@ -48,7 +40,7 @@ define(['util'], function () {
       if (target.innerText == '')
         return '';
 
-      return prefix + _getKeyValue(target.innerText);
+      return prefix + queryUtil.literal(target.innerText, type);
     };
   };
 
@@ -77,16 +69,7 @@ define(['util'], function () {
       }
     }
 
-    let result = '';
-    sequence.forEach((item, i) => {
-      if (i) {
-        const gap = item.start - sequence[i - 1].end;
-        if (gap > 0)
-          result += gap === 1 ? '[]' : '[]{' + gap + '}';
-      }
-      result += item.query;
-    });
-    return result;
+    return queryUtil.join(sequence);
   }
 
   return {
@@ -96,6 +79,13 @@ define(['util'], function () {
      */
     create : function (matchTable) {
       return Object.create(this)._init(matchTable);
+    },
+
+    // Reuse the query fragment and search-bar action for other match views.
+    createFragment : function (anchor, query) {
+      const fragment = Object.create(this);
+      fragment.toString = query;
+      return fragment._initFragment(anchor);
     },
 
     // Initialize query creator
@@ -113,13 +103,17 @@ define(['util'], function () {
       t._query = []
       t._spans = new Map();
 
-      // Get the match table
-      t._matchTable = matchTable;
-
       // Listen on the match table
-      t._matchTable.addEventListener(
+      matchTable.addEventListener(
         "click", t.clickOnAnno.bind(t), false
       );
+
+      return t._initFragment(matchTable);
+    },
+
+    _initFragment : function (anchor) {
+      const t = this;
+      t._anchor = anchor;
 
       // Initialize element
       const e = t._el = document.createElement('p');
@@ -132,7 +126,9 @@ define(['util'], function () {
       t._queryFragment = e.addE('span');
 
       // Event when the query fragment is clicked
-      e.addEventListener('click', t.toQueryBar.bind(t), 1);
+      e.tabIndex = 0;
+      e.setAttribute('role', 'button');
+      queryUtil.activate(e, t.toQueryBar.bind(t));
 
       // Get some basic information - see tutorial.js
       // TODO:
@@ -373,7 +369,7 @@ define(['util'], function () {
 
       const t = this;
       const str = t.toString();
-      const m = t._matchTable;
+      const m = t._anchor;
 
       // Fragment is empty
       if (str === '') {
@@ -421,9 +417,7 @@ define(['util'], function () {
         this._spans.delete(cell);
       }
       else {
-        const value = cell.dataset.spanValue;
-        const label = /^[\w:-]+$/.test(value) ? value :
-          "'" + value.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+        const label = queryUtil.literal(cell.dataset.spanValue);
         this._spans.set(cell, {
           start: Number(cell.dataset.spanStart),
           end: Number(cell.dataset.spanEnd),
@@ -458,7 +452,7 @@ define(['util'], function () {
     toQueryBar : function (e) {
       const t = this;
 
-      if (t._ql === undefined || t._q === undefined || t._ql === null) {
+      if (!t._ql || !t._q) {
         console.log('No query language object defined');
         return;
       };

@@ -3,8 +3,9 @@
 define([
   'view',
   'match/treehierarchy',
-  'match/treearc'
-], function (viewClass, matchTreeHierarchyClass, matchTreeArcClass) {
+  'match/treearc',
+  'match/querycreator'
+], function (viewClass, matchTreeHierarchyClass, matchTreeArcClass, queryCreatorClass) {
 
   const d = document;
   const loc   = KorAP.Locale;
@@ -68,6 +69,9 @@ define([
       // Get tree data async
       this.getData(foundry, layer, type, function (treeObj) {
 
+        if (!that._match)
+          return;
+
         matchtree.classList.remove('loading');
 
         // Something went wrong - probably log!!!
@@ -76,6 +80,11 @@ define([
           tree.addT('No data available.');
         }
         else {
+          that._treeObj = treeObj;
+          if (type === 'rels' && layer === 'd') {
+            const fragment = queryCreatorClass.createFragment(matchtree, () => treeObj.queryByExample());
+            treeObj.enableQueryByExample(foundry, layer, () => fragment.show());
+          }
           tree.appendChild(treeObj.element());
           treeObj.show();
 
@@ -167,6 +176,9 @@ define([
 
     // Delete circular references
     onClose : function () {
+      if (this._treeObj && this._treeObj.destroy)
+        this._treeObj.destroy();
+      this._treeObj = undefined;
       this._match = undefined;
     }
   }

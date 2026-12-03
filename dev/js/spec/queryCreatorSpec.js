@@ -152,7 +152,7 @@ function matchTableCuttedFactory () {
 };
 
 
-define(['match/querycreator'], function (qcClass) {
+define(['match/querycreator', 'match/queryutil'], function (qcClass, queryUtil) {
 
   describe('KorAP.QueryCreator', function () {
 
@@ -170,6 +170,15 @@ define(['match/querycreator'], function (qcClass) {
       ).toThrow(new Error("Requires element"));
 
       expect(qcClass.create(matchTableFactory()).toString()).toEqual("");
+    });
+
+    it('quotes literal labels without changing key:value annotation syntax', function () {
+      expect(queryUtil.literal('Ärger')).toBe('Ärger');
+      expect(queryUtil.literal('LOC:part')).toBe("'LOC:part'");
+      expect(queryUtil.literal('nsubj:pass')).toBe("'nsubj:pass'");
+      expect(queryUtil.literal('case:nom', 'term')).toBe('case:nom');
+      expect(queryUtil.literal("O'Neil")).toBe("'O\\'Neil'");
+      expect(queryUtil.literal('a\\b')).toBe("'a\\\\b'");
     });
 
     it('should listen to click events', function () {

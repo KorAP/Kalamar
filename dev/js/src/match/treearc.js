@@ -5,7 +5,13 @@
  */
 "use strict";
 
-define([], function () {
+define(['util', 'match/queryutil'], function (_, queryUtil) {
+
+  const loc = KorAP.Locale;
+  loc.RELATION_QUERY = loc.RELATION_QUERY || 'Select dependency for a query';
+  loc.RELATION_ENDPOINT = loc.RELATION_ENDPOINT || 'Constrain this word in the dependency query';
+  loc.RELATION_QUERY_HINT = loc.RELATION_QUERY_HINT ||
+    'Click a dependency arc or label; optionally select either endpoint word.';
 
   const svgNS = "http://www.w3.org/2000/svg";
   const _TermRE = new RegExp("^(?:([^\/]+?)\/)?([^:]+?):(.+?)$");
@@ -27,6 +33,9 @@ define([], function () {
       t._tokenElements = [];
       t._y = 0;
       t._currentInFocus = undefined;
+      t._queryArcs = [];
+      t._selectedArc = undefined;
+      t._selectedEndpoints = new Set();
 
       // Some configurations
       t.maxArc      = 200; // maximum height of the bezier control point
@@ -158,7 +167,7 @@ define([], function () {
               };
 
               // TEMP: Hot-fix for root relations
-              if (!label.match(/--$/) && !label.match(/ROOT$/)) {
+              if (label && !label.match(/--$/) && !label.match(/ROOT$/)) {
                 this.temp['edges'].push(edge);
               };
 
@@ -204,7 +213,7 @@ define([], function () {
           else if (target !== undefined) {
 
             // TODO: This does not work yet!
-            edge["srcEnd"] = this.temp['pos'] -1;
+            edge.srcEnd = this.temp['pos'] - 1;
             // console.log('Here');
 
             /*
@@ -242,6 +251,92 @@ define([], function () {
     },
 
     
+    // Enable query by example only for the dependency layer of a match.
+    enableQueryByExample : function (foundry, layer, onChange) {
+      this._queryLayer = foundry + '/' + layer;
+      this._queryChange = onChange;
+      return this;
+    },
+
+    queryByExample : function () {
+      const arc = this._selectedArc;
+      if (!arc)
+        return '';
+      const endpoint = index => this._selectedEndpoints.has(index)
+        ? '[orth=' + queryUtil.literal(this._tokens[index]) + ']' : '[]';
+      // The source is the dependent and the target is its head, regardless
+      // of the left-to-right order of the words in the visualization.
+      return 'dependency(' + this._queryLayer + '=' + queryUtil.literal(arc.label) +
+        ': ' + endpoint(arc.start) + ', ' + endpoint(arc.end) + ')';
+    },
+
+    _toggleQueryArc : function (arc) {
+      this._selectedArc = this._selectedArc === arc ? undefined : arc;
+      this._selectedEndpoints.clear();
+      this._updateQuerySelection();
+      this._queryChange();
+    },
+
+    _toggleQueryEndpoint : function (index) {
+      const arc = this._selectedArc;
+      if (!arc || (index !== arc.start && index !== arc.end))
+        return;
+      if (this._selectedEndpoints.has(index))
+        this._selectedEndpoints.delete(index);
+      else
+        this._selectedEndpoints.add(index);
+      this._updateQuerySelection();
+      this._queryChange();
+    },
+
+    _updateQuerySelection : function () {
+      const selected = this._selectedArc;
+      for (const {arc, group, label} of this._queryArcs) {
+        const chosen = arc === selected;
+        group.classList.toggle('chosen', chosen);
+        label.classList.toggle('chosen', chosen);
+        label.setAttribute('aria-pressed', String(chosen));
+      }
+      this._tokenElements.forEach((element, index) => {
+        const endpoint = selected && (index === selected.start || index === selected.end);
+        element.classList.toggle('relation-endpoint', !!endpoint);
+        element.classList.toggle('chosen', this._selectedEndpoints.has(index));
+        if (endpoint) {
+          element.setAttribute('tabindex', '0');
+          element.setAttribute('role', 'button');
+          element.setAttribute('aria-label', loc.RELATION_ENDPOINT + ': ' + this._tokens[index]);
+          element.setAttribute('aria-pressed', String(this._selectedEndpoints.has(index)));
+        }
+        else {
+          ['tabindex', 'role', 'aria-label', 'aria-pressed'].forEach(name => element.removeAttribute(name));
+        }
+      });
+    },
+
+    // Only directed token-to-token relations can be expressed by this query.
+    _makeQueryArc : function (arc, group, label, path) {
+      if (!this._queryLayer || arc.direction !== 'uni' ||
+          arc.startAnchor || arc.endAnchor || arc.start === arc.end ||
+          !Number.isInteger(arc.start) || !Number.isInteger(arc.end))
+        return;
+      this._queryArcs.push({arc, group, label});
+      const hit = this._c('path');
+      hit.setAttribute('class', 'arc-hit');
+      hit.setAttribute('d', path.getAttribute('d'));
+      group.insertBefore(hit, path);
+      group.classList.add('relation-query-target');
+      label.classList.add('relation-query-target');
+      label.setAttribute('role', 'button');
+      label.setAttribute('tabindex', '0');
+      label.setAttribute('aria-label', loc.RELATION_QUERY + ': ' + arc.label +
+        ' (' + this._tokens[arc.start] + ' → ' + this._tokens[arc.end] + ')');
+      const tooltip = this._c('title');
+      tooltip.textContent = loc.RELATION_QUERY_HINT;
+      label.appendChild(tooltip);
+      queryUtil.activate(group, () => this._toggleQueryArc(arc));
+      queryUtil.activate(label, () => this._toggleQueryArc(arc));
+    },
+
     // Remove foundry and layer for labels
     _clean : function (title) {
       return title.replace(_TermRE, "$3");
@@ -434,6 +529,7 @@ define([], function () {
       labelR.setAttribute("y", labelBox.y - t.yPadding);
       labelR.setAttribute("width", boxWidth);
       labelR.setAttribute("height", textHeight + 2 * t.yPadding);
+      t._makeQueryArc(arc, g, label, p);
     },
 
 
@@ -447,13 +543,8 @@ define([], function () {
       // Create svg
       const svg = this._c("svg");
 
-      window.addEventListener("resize", function () {
-        // TODO:
-        //   Only if text-size changed!
-        // TODO:
-        //   This is currently untested
-        this.show();
-      }.bind(this));
+      this._onResize = () => this.show();
+      window.addEventListener('resize', this._onResize);
 
       // Define marker arrows
       const defs = svg.appendChild(this._c("defs"));
@@ -472,6 +563,10 @@ define([], function () {
       return this._el;
     },
 
+
+    destroy : function () {
+      window.removeEventListener('resize', this._onResize);
+    },
 
     // Add a relation with a start, an end,
     // a direction value and an optional label text
@@ -672,6 +767,8 @@ define([], function () {
         t._tokenElements = [];
       };
 
+      t._queryArcs = [];
+      t._currentInFocus = undefined;
       const g = svg.appendChild(t._c("g"));
 
       // Draw token list
@@ -688,7 +785,7 @@ define([], function () {
       ws.appendChild(d.createTextNode('\u00A0'));
       ws.style.textAnchor = "start";
       
-      t._tokens.forEach(function(node_i) {
+      t._tokens.forEach(function(node_i, index) {
         // Append svg
         // var x = text.appendChild(this._c("text"));
         const tspan = text.appendChild(this._c("tspan"));
@@ -696,6 +793,8 @@ define([], function () {
         tspan.setAttribute("text-anchor", "middle");
         
         this._tokenElements.push(tspan);
+        if (this._queryLayer)
+          queryUtil.activate(tspan, () => this._toggleQueryEndpoint(index));
 
         // Add whitespace!
         tspan.setAttribute("dx", this.tokenSep);
@@ -726,6 +825,9 @@ define([], function () {
       t._sortedArcs.forEach(
         i => t._drawArc(i)
       );
+
+      if (t._queryLayer)
+        t._updateQuerySelection();
 
       // Resize the svg with some reasonable margins
       svg.setAttribute("width", t._rect(text).width + 20);

@@ -1039,7 +1039,7 @@ define(['match',
       speech[1].querySelector('button').click();
       const entity = table.querySelector('.span-annotation[data-span-value="LOC:part"]');
       entity.querySelector('button').click();
-      expect(fragment()).toBe('<corenlp/ne=LOC:part>');
+      expect(fragment()).toBe("<corenlp/ne='LOC:part'>");
       entity.querySelector('button').click();
       eventSpan.querySelector('button').click();
       expect(fragment()).toBe('<test/e=event>');
@@ -1093,6 +1093,78 @@ define(['match',
     it('should be parse string data', function () {
       var tree = matchRelClass.create(relExample);
       expect(tree.size()).toBe(4);
+    });
+
+    it('skips relation links without labels', function () {
+      const snippet = '<span xml:id="token-1">head</span> ' +
+        '<span xlink:href="#token-1">dependent</span>';
+      const tree = matchRelClass.create(snippet);
+      expect(tree.size()).toBe(2);
+      const svg = tree.element();
+      tree.show();
+      expect(svg.querySelectorAll('g.arc').length).toBe(0);
+      tree.destroy();
+    });
+
+    it('creates a dependency query from the selected arc and its endpoint words', function () {
+      const element = matchElementFactory();
+      document.body.appendChild(element);
+      const input = document.body.appendChild(document.createElement('input'));
+      input.id = 'q-field';
+      const languages = document.body.appendChild(document.createElement('select'));
+      languages.id = 'ql-field';
+      languages.add(new Option('ANNIS', 'annis'));
+      languages.add(new Option('Poliqarp', 'poliqarp'));
+      const api = KorAP.API.getMatchInfo;
+      try {
+        KorAP.API.getMatchInfo = (match, params, cb) => cb({snippet: relExample});
+        const match = matchClass.create(element);
+        match.open();
+        match.panel.addTree('malt', 'd', 'rels');
+        const view = element.querySelector('.view.relations');
+        const svg = view.querySelector('svg');
+        const label = name => [...svg.querySelectorAll('g.label')]
+          .find(group => group.querySelector('text').textContent === name);
+        const word = name => [...svg.querySelectorAll('text.leaf tspan')]
+          .find(token => token.textContent === name);
+        const click = element => element.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+        const key = element => element.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+        const query = () => view.querySelector('p.query.fragment span:last-child')?.textContent;
+
+        expect(query()).toBe(undefined);
+        click(label('SUBJ').querySelector('rect'));
+        expect(query()).toBe('dependency(malt/d=SUBJ: [], [])');
+        expect(label('SUBJ').getAttribute('aria-pressed')).toBe('true');
+        expect(svg.querySelectorAll('g.arc.chosen').length).toBe(1);
+        expect(svg.querySelectorAll('.relation-endpoint').length).toBe(2);
+        // The dependent is to the right of the head in this example.
+        key(word('ich'));
+        expect(query()).toBe('dependency(malt/d=SUBJ: [orth=ich], [])');
+        click(word('dann'));
+        expect(query()).toBe('dependency(malt/d=SUBJ: [orth=ich], [orth=dann])');
+        click(word('zog'));
+        expect(query()).toBe('dependency(malt/d=SUBJ: [orth=ich], [orth=dann])');
+        click(view.querySelector('p.query.fragment'));
+        expect(input.value).toBe(query());
+        expect(languages.value).toBe('poliqarp');
+        window.dispatchEvent(new Event('resize'));
+        expect(label('SUBJ').getAttribute('aria-pressed')).toBe('true');
+        expect(word('ich').classList.contains('chosen')).toBe(true);
+        click(svg.querySelector('g.arc.chosen path.arc-hit'));
+        expect(query()).toBe(undefined);
+        key(label('OBJA'));
+        expect(query()).toBe('dependency(malt/d=OBJA: [], [])');
+        click(label('OBJA'));
+        expect(query()).toBe(undefined);
+        click(view.querySelector('.button-icon.close'));
+        expect(element.querySelector('.view.relations')).toBe(null);
+      }
+      finally {
+        KorAP.API.getMatchInfo = api;
+        input.remove();
+        languages.remove();
+        element.remove();
+      }
     });
 
     it('should accept missing data', function () {

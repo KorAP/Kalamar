@@ -52,6 +52,42 @@ g.label.infocus rect {
   fill:   colors.$lightest-green;
 }
 
+// Dependency query by example. The existing hover state remains distinct from
+// the persistent selection, and transparent hit paths enlarge the click area.
+.relTree {
+  .relation-query-target {
+    cursor: pointer;
+  }
+
+  path.arc-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 12px;
+    pointer-events: stroke;
+  }
+
+  g.arc.chosen > path.edge {
+    stroke: colors.$dark-green;
+    stroke-width: 3px;
+  }
+
+  g.label.chosen rect {
+    stroke: colors.$dark-green;
+    fill: colors.$light-green;
+  }
+
+  .relation-endpoint {
+    cursor: pointer;
+    fill: colors.$dark-green;
+    text-decoration: underline dotted;
+
+    &.chosen {
+      font-weight: bold;
+      text-decoration: underline;
+    }
+  }
+}
+
 g.middle.mark {
   rect {
     fill: colors.$darker-orange;
