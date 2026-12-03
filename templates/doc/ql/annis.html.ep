@@ -80,6 +80,13 @@
   %= doc_query annis => '"ich" & pos="VVPP" & #1 ->malt/d[func="SUBJ"] #2', cutoff => 1
   %= doc_query annis => '"ich" & pos="VVPP" & #1 . #2', cutoff => 1
 
+  <h4 id="chained-dependencies">Chained dependency relations</h4>
+  <p>For more complex structures, it is often clearer to define the nodes first and then the relations between them. To search for constructions such as <em>fein sein mit</em> or <em>fein sein damit</em>, define three nodes: <code>#1</code> for <em>mit</em> or <em>damit</em>, <code>#2</code> for <em>fein</em> and <code>#3</code> for any inflected form of <em>sein</em>.</p>
+
+  %= doc_query annis => join("\n", 'tok=/(mit|damit)/ & tok="fein" & tt/l="sein"', '& #1 ->spacy/d[func="mo"] #2', '& #2 ->spacy/d[func="pd"] #3'), cutoff => 1
+
+  <p>The first spaCy dependency relation (<code>mo</code>, modifier) links <em>mit/damit</em> to <em>fein</em>; the second (<code>pd</code>, predicative complement) links <em>fein</em> to <em>sein</em>. By referring to <code>#2</code>, both relations involve the same token <em>fein</em>. In this example, KorAP highlights the match span of the last relation in the results view.</p>
+
   %# Bug in Krill 
   %# <p>"ich" & pos="VVFIN" & #1 ->malt/d[func="SUBJ"] #2 & #1 . #2</p>
 

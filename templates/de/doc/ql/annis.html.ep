@@ -67,6 +67,13 @@
   %= doc_query annis => '"ich" & pos="VVPP" & #1 ->malt/d[func="SUBJ"] #2', cutoff => 1
   %= doc_query annis => '"ich" & pos="VVPP" & #1 . #2', cutoff => 1
 
+  <h4 id="chained-dependencies">Verkettete Dependenzrelationen</h4>
+  <p>Bei komplexeren Strukturen ist es oft übersichtlicher, zuerst die Knoten und dann die Relationen zwischen ihnen zu definieren. Um nach Konstruktionen wie <em>fein sein mit</em> oder <em>fein sein damit</em> zu suchen, definiert man drei Knoten: <code>#1</code> für <em>mit</em> oder <em>damit</em>, <code>#2</code> für <em>fein</em> und <code>#3</code> für eine beliebige Wortform von <em>sein</em>.</p>
+
+  %= doc_query annis => join("\n", 'tok=/(mit|damit)/ & tok="fein" & tt/l="sein"', '& #1 ->spacy/d[func="mo"] #2', '& #2 ->spacy/d[func="pd"] #3'), cutoff => 1
+
+  <p>Die erste spaCy-Dependenzrelation (<code>mo</code>, Modifikator) verbindet <em>mit/damit</em> mit <em>fein</em>, die zweite (<code>pd</code>, prädikative Ergänzung) verbindet <em>fein</em> mit <em>sein</em>. Über <code>#2</code> beziehen sich beide Relationen auf dasselbe Token <em>fein</em>. In diesem Beispiel hebt KorAP in der Ergebnisansicht den Trefferbereich der letzten Relation hervor.</p>
+
   %# Bug in Krill 
   %# <p>"ich" & pos="VVFIN" & #1 ->malt/d[func="SUBJ"] #2 & #1 . #2</p>
 
