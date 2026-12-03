@@ -10,8 +10,6 @@ define(['util', 'match/queryutil'], function (_, queryUtil) {
   const loc = KorAP.Locale;
   loc.RELATION_QUERY = loc.RELATION_QUERY || 'Select dependency for a query';
   loc.RELATION_ENDPOINT = loc.RELATION_ENDPOINT || 'Constrain this word in the dependency query';
-  loc.RELATION_QUERY_HINT = loc.RELATION_QUERY_HINT ||
-    'Click a dependency arc or label; optionally select either endpoint word.';
 
   const svgNS = "http://www.w3.org/2000/svg";
   const _TermRE = new RegExp("^(?:([^\/]+?)\/)?([^:]+?):(.+?)$");
@@ -315,9 +313,18 @@ define(['util', 'match/queryutil'], function (_, queryUtil) {
 
     // Only directed token-to-token relations can be expressed by this query.
     _makeQueryArc : function (arc, group, label, path) {
-      if (!this._queryLayer || arc.direction !== 'uni' ||
-          arc.startAnchor || arc.endAnchor || arc.start === arc.end ||
-          !Number.isInteger(arc.start) || !Number.isInteger(arc.end))
+      const helper = KorAP.annotationHelper;
+      const description = this._queryLayer && helper && helper.getDesc &&
+        helper.getDesc(this._queryLayer + '=', arc.label);
+      const selectable = this._queryLayer && arc.direction === 'uni' &&
+        !arc.startAnchor && !arc.endAnchor && arc.start !== arc.end &&
+        Number.isInteger(arc.start) && Number.isInteger(arc.end);
+      if (description) {
+        const tooltip = this._c('title');
+        tooltip.textContent = description;
+        label.appendChild(tooltip);
+      }
+      if (!selectable)
         return;
       this._queryArcs.push({arc, group, label});
       const hit = this._c('path');
@@ -329,10 +336,8 @@ define(['util', 'match/queryutil'], function (_, queryUtil) {
       label.setAttribute('role', 'button');
       label.setAttribute('tabindex', '0');
       label.setAttribute('aria-label', loc.RELATION_QUERY + ': ' + arc.label +
-        ' (' + this._tokens[arc.start] + ' → ' + this._tokens[arc.end] + ')');
-      const tooltip = this._c('title');
-      tooltip.textContent = loc.RELATION_QUERY_HINT;
-      label.appendChild(tooltip);
+        ' (' + this._tokens[arc.start] + ' → ' + this._tokens[arc.end] + ')' +
+        (description ? ' — ' + description : ''));
       queryUtil.activate(group, () => this._toggleQueryArc(arc));
       queryUtil.activate(label, () => this._toggleQueryArc(arc));
     },

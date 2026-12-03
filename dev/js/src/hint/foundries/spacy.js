@@ -11,13 +11,52 @@ define(["hint/foundries", "hint/foundries/stts", "hint/foundries/upos", "hint/fo
     ["UPOS", "u="]
   ];
 
-  // Parser labels of the German spaCy pipelines (de_core_news_*).
+  // Parser labels of the German spaCy pipelines (de_core_news_*),
+  // following the TIGER scheme (see spaCy's spacy/glossary.py).
   ah["spacy/d="] = [
-    "ROOT", "ac", "adc", "ag", "ams", "app", "avc", "cc", "cd", "cj", "cm",
-    "cp", "cvc", "da", "dep", "dm", "ep", "ju", "mnr", "mo", "ng", "nk",
-    "nmc", "oa", "oc", "og", "op", "par", "pd", "pg", "ph", "pm", "pnc",
-    "punct", "rc", "re", "rs", "sb", "sbp", "svp", "uc", "vo"
-  ].map(label => [label, label + " "]);
+    ["ROOT", "Root of the dependency tree"],
+    ["ac", "Adpositional case marker"],
+    ["adc", "Component of an adjective"],
+    ["ag", "Genitive attribute"],
+    ["ams", "Measure argument of an adjective"],
+    ["app", "Apposition"],
+    ["avc", "Component of an adverbial phrase"],
+    ["cc", "Complement of a comparative"],
+    ["cd", "Coordinating conjunction"],
+    ["cj", "Conjunct"],
+    ["cm", "Marker of comparison"],
+    ["cp", "Complementizer"],
+    ["cvc", "Collocational verb construction (Funktionsverbgefüge)"],
+    ["da", "Dative object"],
+    ["dep", "Unspecified dependency"],
+    ["dm", "Discourse marker"],
+    ["ep", "Expletive es"],
+    ["ju", "Junctor"],
+    ["mnr", "Postnominal modifier"],
+    ["mo", "Modifier"],
+    ["ng", "Negation"],
+    ["nk", "Noun kernel element"],
+    ["nmc", "Component of a numeral"],
+    ["oa", "Accusative object (direct object)"],
+    ["oc", "Clausal object"],
+    ["og", "Genitive object"],
+    ["op", "Prepositional object"],
+    ["par", "Parenthetical element"],
+    ["pd", "Predicate"],
+    ["pg", "Phrasal genitive (von-phrase)"],
+    ["ph", "Placeholder"],
+    ["pm", "Morphological particle"],
+    ["pnc", "Component of a proper name"],
+    ["punct", "Punctuation"],
+    ["rc", "Relative clause"],
+    ["re", "Repeated element"],
+    ["rs", "Reported speech"],
+    ["sb", "Subject"],
+    ["sbp", "Passivized subject"],
+    ["svp", "Separable verb prefix"],
+    ["uc", "Part of a unit"],
+    ["vo", "Vocative"]
+  ].map(([label, desc]) => [label, label + " ", desc]);
 
   ah["spacy/p="] = sttsArray;
   ah["spacy/u="] = uposArray;

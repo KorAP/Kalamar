@@ -41,7 +41,6 @@ define(function () {
   loc.NEW_QUERY = 'Neue Anfrage';
   loc.RELATION_QUERY = 'Dependenz für eine Anfrage auswählen';
   loc.RELATION_ENDPOINT = 'Wort in der Dependenzanfrage festlegen';
-  loc.RELATION_QUERY_HINT = 'Dependenzbogen oder Label anklicken; anschließend bei Bedarf die beiden Wörter auswählen.';
   loc.CONSTITUENCY_QUERY = 'Konstituente oder Wort für eine Anfrage auswählen';
   
   //Corpus statistic
