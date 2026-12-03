@@ -1,4 +1,5 @@
-Unreleased
+0.67.0-beta.12
+        - Leave clearance below the span annotations for the scrollbar.
         - Quote literal token annotations and reserved Poliqarp+ words in
           query by example, preserving whitespace and morphological key:value
           pairs (fixes #289; full verbatim support requires KorAP/Koral#290).
