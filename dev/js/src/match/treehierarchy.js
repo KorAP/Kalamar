@@ -6,11 +6,13 @@
  */
 "use strict";
 
-define(['lib/dagre'], function (dagre) {
+define(['lib/dagre', 'match/queryutil', 'util'], function (dagre, queryUtil) {
 
   const d = document;
   const svgNS = "http://www.w3.org/2000/svg";
   const _TermRE = new RegExp("^(?:([^\/]+?)\/)?([^:]+?):(.+?)$");
+  const loc = KorAP.Locale;
+  loc.CONSTITUENCY_QUERY = loc.CONSTITUENCY_QUERY || 'Select constituent or word for a query';
 
   // Node size
   var WIDTH  = 55, HEIGHT = 20, LINEHEIGHT = 14;
@@ -44,6 +46,8 @@ define(['lib/dagre'], function (dagre) {
     // Initialize the tree based on a snippet.
     _init : function (snippet) {
       this._next = new Number(0);
+      this._position = 0;
+      this._selectedNodes = new Set();
       
       // Create html for traversal
       let html = d.createElement("div");
@@ -130,7 +134,9 @@ define(['lib/dagre'], function (dagre) {
 
             const obj = this._addNode(id, {
               "class" : "middle",
-              "label" : this._clean(c.getAttribute("title"))
+              "label" : this._clean(c.getAttribute("title")),
+              "annotation" : c.getAttribute("title"),
+              "start" : this._position
             });
             
             if (mark !== undefined) {
@@ -142,6 +148,7 @@ define(['lib/dagre'], function (dagre) {
             // Check for next level
             if (c.hasChildNodes())
               this._parse(id, c.childNodes, mark);
+            obj.end = this._position;
           }
 
           // Step further
@@ -156,7 +163,9 @@ define(['lib/dagre'], function (dagre) {
         }
 
         // Text node
-        else if (c.nodeType == 3)
+        else if (c.nodeType == 3 && c.nodeValue.trim()) {
+          // Keep positions of omitted punctuation/text for sequence gaps.
+          const start = this._position++;
 
           if (c.nodeValue.match(/[-a-z0-9]/i)) {
             
@@ -164,13 +173,64 @@ define(['lib/dagre'], function (dagre) {
             const id = this._next++;
             this._addNode(id, {
               "class" : "leaf",
-              "label" : c.nodeValue
+              "label" : c.nodeValue,
+              "start" : start,
+              "end" : this._position
             });
 
             this._addEdge(parent, id);
           };
+        }
       }, this);
       return this;
+    },
+
+    enableQueryByExample : function (foundry, layer, onChange) {
+      this._queryLayer = foundry + '/' + layer;
+      this._queryChange = onChange;
+      return this;
+    },
+
+    // Follow the actual tree instead of inferring ancestry from intervals:
+    // unary constituents may have identical extents. Match-info HTML also
+    // groups multiple words in a leaf, so use open rather than exact gaps.
+    queryByExample : function () {
+      const graph = this._graph;
+      const join = items => queryUtil.join(items.sort((a, b) => a.start - b.start), () => '[]*');
+      const collect = id => {
+        const node = graph.node(id);
+        const children = (graph.successors(id) || []).flatMap(collect);
+        if (!this._selectedNodes.has(id))
+          return children;
+        let query = node.class === 'leaf'
+          ? node.label.trim().split(/\s+/).map(word => '[orth=' + queryUtil.literal(word) + ']').join('')
+          : '<' + this._queryLayer + '=' + queryUtil.literal(node.label) + '>';
+        if (children.length)
+          query = 'contains(' + query + ', ' + join(children) + ')';
+        return [{start: node.start, end: node.end, query}];
+      };
+      return join(graph.sources().flatMap(collect));
+    },
+
+    _makeQueryNode : function (id, node, group) {
+      if (!this._queryLayer || (node.class !== 'leaf' &&
+          !(node.annotation || '').startsWith(this._queryLayer + ':')))
+        return;
+      group.classList.add('constituency-query-target');
+      group.setAttribute('role', 'button');
+      group.setAttribute('tabindex', '0');
+      group.setAttribute('aria-pressed', 'false');
+      group.setAttribute('aria-label', loc.CONSTITUENCY_QUERY + ': ' + node.label.trim());
+      queryUtil.activate(group, () => {
+        if (this._selectedNodes.has(id))
+          this._selectedNodes.delete(id);
+        else
+          this._selectedNodes.add(id);
+        const chosen = this._selectedNodes.has(id);
+        group.classList.toggle('chosen', chosen);
+        group.setAttribute('aria-pressed', String(chosen));
+        this._queryChange();
+      });
     },
 
 
@@ -262,8 +322,8 @@ define(['lib/dagre'], function (dagre) {
 
       // Create nodes
       g.nodes().forEach(
-        function (v) {
-          v = g.node(v);
+        function (id) {
+          const v = g.node(id);
           const group = that._c('g');
           group.setAttribute('class', v.class);
           
@@ -332,6 +392,7 @@ define(['lib/dagre'], function (dagre) {
               text.appendChild(tspan);
             };
           };
+          that._makeQueryNode(id, v, group);
           canvas.appendChild(group);
         }
       );

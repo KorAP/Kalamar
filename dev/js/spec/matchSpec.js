@@ -911,6 +911,53 @@ define(['match',
       expect(str).not.toMatch(new RegExp('&nbsp;'));
       expect(str).toMatch(new RegExp('&amp;'));
     });
+
+    it('builds nested constituency queries and sequences in text order', function () {
+      const element = matchElementFactory();
+      document.body.appendChild(element);
+      const api = KorAP.API.getMatchInfo;
+      try {
+        KorAP.API.getMatchInfo = (match, params, cb) => cb({snippet:
+          '<span title="corenlp/c:S"><span title="corenlp/c:NP">der Baum ' +
+          '<span title="corenlp/c:PP"><span title="corenlp/c:AP">mit Rinde</span></span></span> ' +
+          '<span title="corenlp/c:VP">steht</span> ' +
+          '<span title="corenlp/c:ADVP">hier</span></span>'});
+        const match = matchClass.create(element);
+        match.open();
+        match.panel.addTree('corenlp', 'c', 'spans');
+        const view = element.querySelector('.view.relations');
+        const node = name => [...view.querySelectorAll('g.constituency-query-target')]
+          .find(group => group.querySelector('text').textContent === name);
+        const click = element => element.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+        const query = () => view.querySelector('p.query.fragment span:last-child')?.textContent;
+        expect(query()).toBe(undefined);
+        click(node('NP'));
+        expect(query()).toBe('<corenlp/c=NP>');
+        click(node('PP'));
+        expect(query()).toBe('contains(<corenlp/c=NP>, <corenlp/c=PP>)');
+        node('mitRinde').dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+        expect(query()).toBe('contains(<corenlp/c=NP>, contains(<corenlp/c=PP>, [orth=mit][orth=Rinde]))');
+        expect(node('NP').getAttribute('aria-pressed')).toBe('true');
+        click(node('mitRinde'));
+        click(node('PP'));
+        click(node('ADVP'));
+        expect(query()).toBe('<corenlp/c=NP>[]*<corenlp/c=ADVP>');
+        click(node('VP'));
+        expect(query()).toBe('<corenlp/c=NP><corenlp/c=VP><corenlp/c=ADVP>');
+        click(node('NP'));
+        click(node('VP'));
+        click(node('ADVP'));
+        expect(query()).toBe(undefined);
+        // Unary chains have identical token extents, but a defined hierarchy.
+        click(node('AP'));
+        click(node('PP'));
+        expect(query()).toBe('contains(<corenlp/c=PP>, <corenlp/c=AP>)');
+      }
+      finally {
+        KorAP.API.getMatchInfo = api;
+        element.remove();
+      }
+    });
   });
 
   describe('Integrated Tokens/Spans view', function () {

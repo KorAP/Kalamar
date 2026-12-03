@@ -88,6 +88,36 @@ g.label.infocus rect {
   }
 }
 
+g.constituency-query-target {
+  cursor: pointer;
+
+  &.leaf > text {
+    // Fallback for browsers without SVG bounding-box hit testing.
+    pointer-events: all;
+    pointer-events: bounding-box;
+  }
+
+  &.middle:hover > rect {
+    stroke: colors.$dark-green;
+    fill: colors.$lightest-green;
+  }
+
+  &.middle.chosen > rect {
+    stroke: colors.$dark-green;
+    fill: colors.$light-green;
+  }
+
+  &.leaf:hover > text,
+  &.leaf.chosen > text {
+    fill: colors.$dark-green;
+    text-decoration: underline;
+  }
+
+  &.leaf.chosen > text {
+    font-weight: bold;
+  }
+}
+
 g.middle.mark {
   rect {
     fill: colors.$darker-orange;
