@@ -11,6 +11,7 @@ import matchTreeMenuClass from '../../buttongroup/buttongroup/menu.js';
 import attachementClass from '../match/attachement.js';
 import '../../hint/hint/foundries/cnx.js';
 import '../../hint/hint/foundries/mate.js';
+import '../../hint/hint/foundries/spacy.js';
 import '../../util/util.js';
 
   // jsdom doesn't implement innerText, which the query creator uses
@@ -1182,6 +1183,26 @@ import '../../util/util.js';
       tree.destroy();
     });
 
+    it('explains spaCy dependency labels on hover and for keyboard users', function () {
+      const snippet = '<span xml:id="token-1">macht</span> ' +
+        '<span xlink:title="spacy/d:oa" xlink:href="#token-1">Sinn</span>';
+      const tree = new matchRelClass(snippet).enableQueryByExample('spacy', 'd', () => {});
+      const svg = tree.element();
+      document.body.appendChild(svg);
+      try {
+        tree.show();
+        const label = svg.querySelector('g.label');
+        expect(label.querySelector('title').textContent).toBe('Accusative object (direct object)');
+        expect(label.getAttribute('aria-label')).toContain('Accusative object (direct object)');
+        label.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+        expect(tree.queryByExample()).toBe('dependency(spacy/d=oa: [], [])');
+      }
+      finally {
+        tree.destroy();
+        svg.remove();
+      }
+    });
+
     it('creates a dependency query from the selected arc and its endpoint words', function () {
       const element = matchElementFactory();
       document.body.appendChild(element);
@@ -1210,6 +1231,8 @@ import '../../util/util.js';
         const query = () => view.querySelector('p.query.fragment span:last-child')?.textContent;
 
         expect(query()).toBe(undefined);
+        // Undescribed labels do not show a generic query-by-example tooltip.
+        expect(label('SUBJ').querySelector('title')).toBeNull();
         click(label('SUBJ').querySelector('rect'));
         expect(query()).toBe('dependency(malt/d=SUBJ: [], [])');
         expect(label('SUBJ').getAttribute('aria-pressed')).toBe('true');

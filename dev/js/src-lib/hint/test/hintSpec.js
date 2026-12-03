@@ -605,6 +605,10 @@ function emitKeyboardEvent (element, type, letter, keyCode) {
       const actions = Array.from({length: deps.length()}, (_, i) => deps.item(i).action());
       expect(actions).toContain("ROOT ");
       expect(actions).toContain("sb ");
+      expect(actions).toContain("oa ");
+      expect(foundriesClass.getDesc("spacy/d=", "oa")).toBe("Accusative object (direct object)");
+      expect(foundriesClass.getDesc("spacy/d=", "sb")).toBe("Subject");
+      expect(foundriesClass.getDesc("spacy/d=", "OA")).toBeUndefined();
     });
 
     it.todo('should remove all menus on escape');

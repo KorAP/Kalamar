@@ -1,4 +1,6 @@
 0.67.0-beta.12
+        - Show descriptions of German spaCy dependency labels in the
+          annotation assistant and in dependency relation tooltips.
         - Leave clearance below the span annotations for the scrollbar.
         - Quote literal token annotations and reserved Poliqarp+ words in
           query by example, preserving whitespace and morphological key:value
