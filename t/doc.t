@@ -76,16 +76,41 @@ $t->get_ok('/doc/ql' => { 'Accept-Language' => 'de-DE, en-US, en' })
 $t->get_ok('/doc/ql/poliqarp-plus' => { 'Accept-Language' => 'en-US, en, de-DE' })
   ->status_is(200)
   ->text_is("title", "KorAP: Poliqarp+")
-  ->text_is('main section > h3', 'Simple Segments');
+  ->text_is('main section > h3', 'Simple Segments')
+  ->attr_is('#dependency-relations pre.query.tutorial', 'data-query', 'dependency(spacy/d=oa: Sinn, {[tt/l=machen | tt/l=ergeben]})')
+  ->text_like('#dependency-relations h4 + p', qr/in the results view; they are not needed for the search itself here/)
+  ->element_exists('#dependency-relations a[href*="tiger_introduction.pdf#page=15"]')
+  ->element_exists('#dependency-relations a[href*="RKorAPClient#interactive-time-series-plots-using-highcharter"]')
+  ->attr_is('#dependency-relations abbr', 'title', 'Accusative object (direct object)');
 
 $t->get_ok('/doc/ql/poliqarp-plus' => { 'Accept-Language' => 'de-DE, en-US, en' })
   ->status_is(200)
   ->text_is("title", "KorAP: Poliqarp+")
-  ->text_is('main section > h3', 'Einfache Segmente');
+  ->text_is('main section > h3', 'Einfache Segmente')
+  ->attr_is('#dependency-relations pre.query.tutorial', 'data-query', 'dependency(spacy/d=oa: Sinn, {[tt/l=machen | tt/l=ergeben]})')
+  ->text_like('#dependency-relations h4 + p', qr/in der Ergebnisansicht; .*hier nicht erforderlich/)
+  ->element_exists('#dependency-relations a[href*="tiger_introduction.pdf#page=15"]')
+  ->element_exists('#dependency-relations a[href*="RKorAPClient#interactive-time-series-plots-using-highcharter"]')
+  ->attr_is('#dependency-relations abbr', 'title', 'Akkusativobjekt (direktes Objekt)');
+
+my $chained_dependency_query = join "\n",
+  'tok=/(mit|damit)/ & tok="fein" & tt/l="sein"',
+  '& #1 ->spacy/d[func="mo"] #2',
+  '& #2 ->spacy/d[func="pd"] #3';
+my $chained_dependency_example = '#chained-dependencies + p + pre.query.tutorial';
 
 $t->get_ok('/doc/ql/annis' => { 'Accept-Language' => 'en-US, en, de-DE' })
   ->status_is(200)
-  ->text_is("title", "KorAP: ANNIS QL");
+  ->text_is("title", "KorAP: ANNIS QL")
+  ->attr_is($chained_dependency_example, 'data-query', $chained_dependency_query)
+  ->attr_is($chained_dependency_example, 'data-query-language', 'annis')
+  ->attr_is($chained_dependency_example, 'data-query-cutoff', '1');
+
+$t->get_ok('/doc/ql/annis' => { 'Accept-Language' => 'de-DE, en-US, en' })
+  ->status_is(200)
+  ->attr_is($chained_dependency_example, 'data-query', $chained_dependency_query)
+  ->attr_is($chained_dependency_example, 'data-query-language', 'annis')
+  ->attr_is($chained_dependency_example, 'data-query-cutoff', '1');
 
 # Check corpus examples
 $t->get_ok('/doc/ql/poliqarp-plus')

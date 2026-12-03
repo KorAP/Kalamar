@@ -318,19 +318,31 @@ Die Ausdrücke des komplexen Segments können negiert werden wie zuvor eingefüh
 
   <p>Mit <code>dependency(foundry/d=label: quelle, ziel)</code> kann man nach einer Dependenzrelation suchen. In den folgenden Beispielen steht zuerst das abhängige Wort, dann sein Kopf. Für beide kann man weitere Bedingungen angeben, zum Beispiel zur Wortart oder zum Lemma.</p>
 
-  <p>Die folgende Anfrage findet Nomen (<code>spacy/p=NN</code>), die spaCy als Genitivattribut (<code>ag</code>) annotiert hat. <code>spacy/l=Bestimmung</code> sucht beim Kopf nach dem Lemma <em>Bestimmung</em>, wie in <em>Bestimmungen des Urheberrechtsgesetzes</em>.</p>
+  <h4>Dependenzen über große Wortabstände</h4>
+
+  <p>Wie lässt sich der Gebrauch von <em>Sinn machen</em> und <em>Sinn ergeben</em> vergleichen? Die folgende Anfrage findet <em>Sinn</em> als Akkusativobjekt (<code><abbr title="Akkusativobjekt (direktes Objekt)">oa</abbr></code>) zu beliebigen Wortformen der Verben <em>machen</em> und <em>ergeben</em> in der spaCy-Annotation. (Die geschweiften Klammern markieren das jeweilige Verb in der Ergebnisansicht; für die Suche selbst sind sie hier nicht erforderlich.)</p>
+
+  %= doc_query poliqarp => 'dependency(spacy/d=oa: Sinn, {[tt/l=machen | tt/l=ergeben]})', cutoff => 1
+
+  <p>Mit dem <%= ext_link_to 'RKorAPClient', 'https://github.com/KorAP/RKorAPClient#interactive-time-series-plots-using-highcharter' %> lassen sich die quantitativen Verhältnisse der beiden Varianten im Zeitverlauf mit wenigen R-Zeilen vergleichen; das Beispiel im README kann direkt übernommen werden.</p>
+
+  <p>Die deutschen spaCy-Dependenzlabels basieren auf dem TIGER-Annotationsschema (siehe <%= ext_link_to 'Tabelle der TIGER-Kantenlabels', 'https://www.ims.uni-stuttgart.de/documents/ressourcen/korpora/tiger-corpus/annotation/tiger_introduction.pdf#page=15' %>, Anhang A.4). Sie unterscheiden sich von den <%= ext_link_to 'Labels der Universal Dependencies', 'https://universaldependencies.org/u/dep/' %>.</p>
+
+  <h4>Weitere Dependenzrelationen</h4>
+
+  <p>Die folgende Anfrage findet Nomen (<code>spacy/p=NN</code>), die spaCy als Genitivattribut (<code><abbr title="Genitivattribut">ag</abbr></code>) annotiert hat. <code>spacy/l=Bestimmung</code> sucht beim Kopf nach dem Lemma <em>Bestimmung</em>, wie in <em>Bestimmungen des Urheberrechtsgesetzes</em>.</p>
 
   %= doc_query poliqarp => 'dependency(spacy/d=ag: [spacy/p=NN], [spacy/l=Bestimmung])', cutoff => 1
 
   <p>Enthält das Korpus auch Malt-Dependenzen, kann man im ersten Beispiel für das Genitivattribut <code>malt/d=GMOD</code> einsetzen.</p>
 
-  <p>Die folgende Anfrage sucht nach <em>von</em>-Attributen wie in <em>Entnahme von Abbildungen</em>. Das Label <code>pg</code> (phrasaler Genitiv) kennzeichnet eine <em>von</em>-Phrase, die die Funktion eines Genitivattributs hat. Im Beispiel verbindet die Relation <em>von</em> mit dem Bezugsnomen <em>Entnahme</em>.</p>
+  <p>Die folgende Anfrage sucht nach <em>von</em>-Attributen wie in <em>Entnahme von Abbildungen</em>. Das Label <code><abbr title="Phrasaler Genitiv">pg</abbr></code> (phrasaler Genitiv) kennzeichnet eine <em>von</em>-Phrase, die die Funktion eines Genitivattributs hat. Im Beispiel verbindet die Relation <em>von</em> mit dem Bezugsnomen <em>Entnahme</em>.</p>
 
   %= doc_query poliqarp => 'dependency(spacy/d=pg: [orth=von], [spacy/p=NN])', cutoff => 1
 
   <h4>Zwei Attribute mit demselben Kopf</h4>
 
-  <p>In <em>Bestimmungen des Urheberrechtsgesetzes in der jeweils geltenden Fassung</em> hängen laut spaCy sowohl das Genitivattribut (<code>ag</code>) als auch die nachgestellte Präpositionalphrase (<code>mnr</code>, nachgestellter Modifikator) von <em>Bestimmungen</em> ab. Die innere Anfrage erfasst die Spanne <em>Bestimmungen des Urheberrechtsgesetzes</em>. Mit <code>{2:…}</code> kann man den Kopf markieren und mit <code>focus(2: …)</code> genau dieses Wort als Ziel der äußeren Relation verwenden.</p>
+  <p>In <em>Bestimmungen des Urheberrechtsgesetzes in der jeweils geltenden Fassung</em> hängen laut spaCy sowohl das Genitivattribut (<code><abbr title="Genitivattribut">ag</abbr></code>) als auch die nachgestellte Präpositionalphrase (<code><abbr title="Nachgestellter Modifikator">mnr</abbr></code>, nachgestellter Modifikator) von <em>Bestimmungen</em> ab. Die innere Anfrage erfasst die Spanne <em>Bestimmungen des Urheberrechtsgesetzes</em>. Mit <code>{2:…}</code> kann man den Kopf markieren und mit <code>focus(2: …)</code> genau dieses Wort als Ziel der äußeren Relation verwenden.</p>
 
   %= doc_query poliqarp => 'dependency(spacy/d=mnr: [spacy/p=APPR], focus(2: dependency(spacy/d=ag: [spacy/p=NN], {2:[spacy/l=Bestimmung]})))', cutoff => 1
 

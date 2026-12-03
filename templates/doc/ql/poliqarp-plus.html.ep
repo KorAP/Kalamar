@@ -315,19 +315,31 @@ Terms of the complex segment can be negated as introduced before.</p>
 
   <p>Use <code>dependency(foundry/d=label: source, target)</code> to search for a dependency relation. In the examples below, the dependent comes first and its head comes second. Either word can have additional constraints, such as a part of speech or a lemma.</p>
 
-  <p>The following query finds common nouns (<code>spacy/p=NN</code>) that spaCy marks as genitive attributes (<code>ag</code>). The head is selected by its lemma (<code>spacy/l=Bestimmung</code>), as in <em>Bestimmungen des Urheberrechtsgesetzes</em>.</p>
+  <h4>Long-distance dependencies</h4>
+
+  <p>How can we compare the use of German <em>Sinn machen</em> and <em>Sinn ergeben</em>? The following query finds <em>Sinn</em> annotated by spaCy as the accusative object (<code><abbr title="Accusative object (direct object)">oa</abbr></code>) of any inflected form of <em>machen</em> or <em>ergeben</em>. (The braces highlight the verb in the results view; they are not needed for the search itself here.)</p>
+
+  %= doc_query poliqarp => 'dependency(spacy/d=oa: Sinn, {[tt/l=machen | tt/l=ergeben]})', cutoff => 1
+
+  <p>With <%= ext_link_to 'RKorAPClient', 'https://github.com/KorAP/RKorAPClient#interactive-time-series-plots-using-highcharter' %>, a few lines of R suffice to compare the relative frequencies of the two variants over time; you can copy and run the example in its README.</p>
+
+  <p>The German spaCy dependency labels are based on the TIGER annotation scheme (see the <%= ext_link_to 'table of TIGER edge labels', 'https://www.ims.uni-stuttgart.de/documents/ressourcen/korpora/tiger-corpus/annotation/tiger_introduction.pdf#page=15' %>, Appendix A.4). They differ from the <%= ext_link_to 'Universal Dependencies labels', 'https://universaldependencies.org/u/dep/' %>.</p>
+
+  <h4>Other dependency relations</h4>
+
+  <p>The following query finds common nouns (<code>spacy/p=NN</code>) that spaCy marks as genitive attributes (<code><abbr title="Genitive attribute">ag</abbr></code>). The head is selected by its lemma (<code>spacy/l=Bestimmung</code>), as in <em>Bestimmungen des Urheberrechtsgesetzes</em>.</p>
 
   %= doc_query poliqarp => 'dependency(spacy/d=ag: [spacy/p=NN], [spacy/l=Bestimmung])', cutoff => 1
 
   <p>If the corpus also has Malt dependencies, the first example can use <code>malt/d=GMOD</code> for the genitive attribute.</p>
 
-  <p>The following query searches for <em>von</em>-phrases as in <em>Entnahme von Abbildungen</em>. The label <code>pg</code> (phrasal genitive) marks a <em>von</em>-phrase that functions as a genitive attribute. In this example the relation links <em>von</em> to the head noun <em>Entnahme</em>.</p>
+  <p>The following query searches for <em>von</em>-phrases as in <em>Entnahme von Abbildungen</em>. The label <code><abbr title="Phrasal genitive">pg</abbr></code> (phrasal genitive) marks a <em>von</em>-phrase that functions as a genitive attribute. In this example the relation links <em>von</em> to the head noun <em>Entnahme</em>.</p>
 
   %= doc_query poliqarp => 'dependency(spacy/d=pg: [orth=von], [spacy/p=NN])', cutoff => 1
 
   <h4>Two dependents of the same head</h4>
 
-  <p>In <em>Bestimmungen des Urheberrechtsgesetzes in der jeweils geltenden Fassung</em>, spaCy attaches both the genitive attribute (<code>ag</code>) and the prepositional phrase (<code>mnr</code>, postnominal modifier) to <em>Bestimmungen</em>. The inner query matches the span <em>Bestimmungen des Urheberrechtsgesetzes</em>. Marking the head with <code>{2:…}</code> lets <code>focus(2: …)</code> select that word as the target of the outer relation.</p>
+  <p>In <em>Bestimmungen des Urheberrechtsgesetzes in der jeweils geltenden Fassung</em>, spaCy attaches both the genitive attribute (<code><abbr title="Genitive attribute">ag</abbr></code>) and the prepositional phrase (<code><abbr title="Postnominal modifier">mnr</abbr></code>, postnominal modifier) to <em>Bestimmungen</em>. The inner query matches the span <em>Bestimmungen des Urheberrechtsgesetzes</em>. Marking the head with <code>{2:…}</code> lets <code>focus(2: …)</code> select that word as the target of the outer relation.</p>
 
   %= doc_query poliqarp => 'dependency(spacy/d=mnr: [spacy/p=APPR], focus(2: dependency(spacy/d=ag: [spacy/p=NN], {2:[spacy/l=Bestimmung]})))', cutoff => 1
 
