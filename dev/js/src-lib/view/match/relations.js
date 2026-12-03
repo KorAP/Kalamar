@@ -69,7 +69,7 @@ import '../../util/util.js';
         }
         else {
           that._treeObj = treeObj;
-          if (type === 'rels' && layer === 'd') {
+          if ((type === 'rels' && layer === 'd') || (type === 'spans' && layer === 'c')) {
             const fragment = queryCreatorClass.createFragment(matchtree, () => treeObj.queryByExample());
             treeObj.enableQueryByExample(foundry, layer, () => fragment.show());
           }

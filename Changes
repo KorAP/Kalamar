@@ -3,6 +3,8 @@ Unreleased
           optionally constraining their source and target words (#68).
         - Handle unlabelled relation links when rendering dependency trees.
         - Quote literal span and relation labels correctly in query by example.
+        - Select constituents and words in constituency trees to construct
+          nested containment queries and sequences (#68).
 
 0.67.0-beta.10
         - Display direct speech, sentences, events and named entities in the
