@@ -20,7 +20,9 @@ import queryUtil from './queryutil.js';
   loc.NEW_QUERY = loc.NEW_QUERY || 'New Query';
 
   function _getAnnotation (prefix, target) {
-    const type = prefix === 'orth=' ? 'literal' : 'term';
+    // Only morphological annotations have key:value syntax. A colon in
+    // other layers (e.g. a lemma) is part of the literal annotation.
+    const type = prefix.endsWith('/m=') ? 'term' : 'literal';
 
     // Complex annotation
     if (target.childNodes.length > 1) {
@@ -36,10 +38,11 @@ import queryUtil from './queryutil.js';
 
     // Simple annotation
     else {
-      if (target.innerText == '')
+      const value = target.textContent;
+      if (value === '')
         return '';
 
-      return prefix + queryUtil.literal(target.innerText, type);
+      return prefix + queryUtil.literal(value, type);
     };
   };
 
@@ -164,7 +167,7 @@ export default class QueryCreator {
 
         if (target.tagName == 'TD') {
 
-          if (target.innerText == '' || target.classList.contains("notinindex"))
+          if (target.textContent === '' || target.classList.contains("notinindex"))
             return;
 
           if (target.classList.contains('matchkeyvalues'))
@@ -197,7 +200,7 @@ export default class QueryCreator {
         // The annotation is part of a key-value-pair
         else if (target.tagName == 'SPAN' || target.tagName == 'DIV') {
 
-          if (target.innerText == '' || target.classList.contains("notinindex"))
+          if (target.textContent === '' || target.classList.contains("notinindex"))
             return;
 
           if (target.tagName == 'SPAN') {

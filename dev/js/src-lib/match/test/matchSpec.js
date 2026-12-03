@@ -946,7 +946,7 @@ import '../../util/util.js';
         KorAP.API.getMatchInfo = (match, params, cb) => cb({snippet:
           '<span title="corenlp/c:S"><span title="corenlp/c:NP">der Baum ' +
           '<span title="corenlp/c:PP"><span title="corenlp/c:AP">mit Rinde</span></span></span> ' +
-          '<span title="corenlp/c:VP">steht</span> ' +
+          '<span title="corenlp/c:focus">within</span> ' +
           '<span title="corenlp/c:ADVP">hier</span></span>'});
         const match = new matchClass(element);
         match.open();
@@ -968,10 +968,13 @@ import '../../util/util.js';
         click(node('PP'));
         click(node('ADVP'));
         expect(query()).toBe('<corenlp/c=NP>[]*<corenlp/c=ADVP>');
-        click(node('VP'));
-        expect(query()).toBe('<corenlp/c=NP><corenlp/c=VP><corenlp/c=ADVP>');
+        click(node('focus'));
+        expect(query()).toBe("<corenlp/c=NP><corenlp/c='focus'><corenlp/c=ADVP>");
+        click(node('within'));
+        expect(query()).toBe("<corenlp/c=NP>contains(<corenlp/c='focus'>, [orth='within'])<corenlp/c=ADVP>");
+        click(node('within'));
         click(node('NP'));
-        click(node('VP'));
+        click(node('focus'));
         click(node('ADVP'));
         expect(query()).toBe(undefined);
         // Unary chains have identical token extents, but a defined hierarchy.
@@ -1074,7 +1077,7 @@ import '../../util/util.js';
             {layer: 'spacy/ne', label: 'ORG', start: 13, end: 17},
             {layer: 'base/s', label: 's', start: 5, end: 12},
             {layer: 'base/s', label: 'p', start: 5, end: 18},
-            {layer: 'test/e', label: 'event', start: 13, end: 18}
+            {layer: 'test/e', label: 'within', start: 13, end: 18}
           ].filter(span => span.layer.endsWith('/' + params.layer))
         }});
       };
@@ -1115,7 +1118,7 @@ import '../../util/util.js';
       expect(fragment()).toBe("<corenlp/ne='LOC:part'>");
       entity.querySelector('button').click();
       eventSpan.querySelector('button').click();
-      expect(fragment()).toBe('<test/e=event>');
+      expect(fragment()).toBe("<test/e='within'>");
     });
   });
 
@@ -1190,7 +1193,9 @@ import '../../util/util.js';
       languages.add(new Option('Poliqarp', 'poliqarp'));
       const api = KorAP.API.getMatchInfo;
       try {
-        KorAP.API.getMatchInfo = (match, params, cb) => cb({snippet: relExample});
+        KorAP.API.getMatchInfo = (match, params, cb) => cb({snippet:
+          relExample.replace('malt/d:OBJA', 'malt/d:dependency')
+            .replace('>mich</span>', '>a/x</span>')});
         const match = new matchClass(element);
         match.open();
         match.panel.addTree('malt', 'd', 'rels');
@@ -1225,9 +1230,11 @@ import '../../util/util.js';
         expect(word('ich').classList.contains('chosen')).toBe(true);
         click(svg.querySelector('g.arc.chosen path.arc-hit'));
         expect(query()).toBe(undefined);
-        key(label('OBJA'));
-        expect(query()).toBe('dependency(malt/d=OBJA: [], [])');
-        click(label('OBJA'));
+        key(label('dependency'));
+        expect(query()).toBe("dependency(malt/d='dependency': [], [])");
+        click(word('a/x'));
+        expect(query()).toBe("dependency(malt/d='dependency': [orth='a/x'], [])");
+        click(label('dependency'));
         expect(query()).toBe(undefined);
         click(view.querySelector('.button-icon.close'));
         expect(element.querySelector('.view.relations')).toBe(null);
