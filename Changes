@@ -47,6 +47,8 @@
         - Delete unneccessary match spec tests (hebasta)
         - Fix content display when resizing window (uyen-nhu, closes #248)
         - Fix dropdown annotation assistant position (uyen-nhu, closes #260)
+        - Migrate tour to ES6 (hebasta)
+        - Fixes fail in tour spec (hebasta)
         
 0.66 2026-09-02'
         - Fix link to NEGRA corpus (diewald)
