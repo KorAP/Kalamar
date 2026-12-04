@@ -1157,6 +1157,42 @@ define(['match',
       tree.destroy();
     });
 
+    it('fits the relation view height to tokens, arcs and labels', function () {
+      const snippets = [
+        '<span>head</span> <span>dependent</span>',
+        '<span xml:id="token-1">head</span> ' +
+          '<span xlink:title="spacy/d:oa" xlink:href="#token-1">dependent</span>',
+        relExample
+      ];
+      const heights = snippets.map(snippet => {
+        const tree = matchRelClass.create(snippet);
+        const svg = document.body.appendChild(tree.element());
+        try {
+          tree.show();
+          const height = Number(svg.getAttribute('height'));
+          const checkBounds = () => {
+            const viewport = svg.getBoundingClientRect();
+            const content = svg.querySelector('g').getBoundingClientRect();
+            expect(content.top >= viewport.top + 6).toBeTruthy();
+            expect(content.bottom <= viewport.bottom - 6).toBeTruthy();
+          };
+          checkBounds();
+          // Redrawing (as on window resize) must not apply the offset twice.
+          tree.show();
+          expect(Number(svg.getAttribute('height'))).toBe(height);
+          checkBounds();
+          return height;
+        }
+        finally {
+          tree.destroy();
+          svg.remove();
+        }
+      });
+      expect(heights[0]).toBeLessThan(50);
+      expect(heights[1]).toBeGreaterThan(heights[0]);
+      expect(heights[2]).toBeGreaterThan(heights[1]);
+    });
+
     it('explains spaCy dependency labels on hover and for keyboard users', function () {
       const snippet = '<span xml:id="token-1">macht</span> ' +
         '<span xlink:title="spacy/d:oa" xlink:href="#token-1">Sinn</span>';

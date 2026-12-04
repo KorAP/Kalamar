@@ -3,6 +3,8 @@
         - Update the KorAP project team list.
         - Refresh the development pages and FAQ, including query limits
           and outdated links.
+        - Fit the height of dependency relation views to the displayed
+          arcs, labels and tokens (fixes #23).
 
 0.67.0-beta.12
         - Show descriptions of German spaCy dependency labels in the

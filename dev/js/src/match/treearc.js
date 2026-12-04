@@ -834,9 +834,15 @@ define(['util', 'match/queryutil'], function (_, queryUtil) {
       if (t._queryLayer)
         t._updateQuerySelection();
 
-      // Resize the svg with some reasonable margins
+      // Fit the viewport to the drawn content, including arc labels.
+      // Keep the drawing coordinates stable while removing the unused top space.
+      const bounds = g.getBBox();
+      const margin = 8;
+      const top = Math.floor(bounds.y);
+      const bottom = Math.ceil(bounds.y + bounds.height);
+      g.setAttribute("transform", "translate(0," + (margin - top) + ")");
       svg.setAttribute("width", t._rect(text).width + 20);
-      svg.setAttribute("height", height + 20);
+      svg.setAttribute("height", bottom - top + 2 * margin);
       svg.setAttribute("class", "relTree");
     }
   };
