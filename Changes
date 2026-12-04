@@ -1,3 +1,6 @@
+0.67.0-beta.13
+        - Update the Docker base image to Alpine 3.23 with Perl 5.42.
+
 0.67.0-beta.12
         - Show descriptions of German spaCy dependency labels in the
           annotation assistant and in dependency relation tooltips.
