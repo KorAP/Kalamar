@@ -15,6 +15,13 @@ import matchClass from '../../match/match.js';
 import hintClass from '../../hint/hint.js';
 import '../../hint/hint/foundries/cnx.js';
 
+// jsdom has no layout engine, so the relation view has no bounding boxes
+const emptyRect = { x: 0, y: 0, left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
+if (!Range.prototype.getBoundingClientRect)
+  Range.prototype.getBoundingClientRect = () => emptyRect;
+if (!SVGElement.prototype.getBBox)
+  SVGElement.prototype.getBBox = () => emptyRect;
+
   const loc   = KorAP.Locale;
   loc.TOUR_Relations = "malt/d";
 
