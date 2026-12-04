@@ -278,8 +278,27 @@ lengths.$standard-margin: 4px;
     font-size: 9pt;
   }
 
-  div.matchtable tr > * {
-    padding: 1pt 3pt;
+  div.matchtable {
+    > div {
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    tr {
+      > * {
+        padding: 1pt 3pt;
+      }
+
+      // On narrow screens the fixed foundry/layer columns would take up
+      // much of the viewport. Let them scroll with the token and span cells.
+      > th:nth-of-type(1),
+      > th:nth-of-type(2) {
+        position: static;
+        width: auto;
+        left: auto;
+        z-index: auto;
+      }
+    }
   }
 
   div.matchtree { //, div.metatable {
