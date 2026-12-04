@@ -2,7 +2,7 @@
 
 %= page_title
 
-<p>Dieses Dokument bietet eine Zusammenstellung von häufig gestellten Fragen und bereits aufgefallenen Problemen. Gerne können Sie per <%= mail_to_chiffre join('@', 'korap', 'ids-mannheim.de'), subject => 'Question via Kalamar', begin %>E-Mail<% end %> weitere Fragen stellen. 
+<p>Dieses Dokument bietet eine Zusammenstellung von häufig gestellten Fragen und bereits aufgefallenen Problemen. Gerne können Sie per <%= mail_to_chiffre join('@', 'korap', 'ids-mannheim.de'), subject => 'Question via Kalamar', begin %>E-Mail<% end %> weitere Fragen stellen.</p>
 
 <section>
   <h3>Wo befindet sich der Quellcode?</h3>
@@ -11,8 +11,8 @@
 
 <section>
   <h3>Warum brauchen manche Anfragen so lange oder liefern am Ende keine Ergebnisse?</h3>
-  <p>In der Alpha-Phase ist es Teil unserer Aufgaben, das System zu optimieren. Am Anfang ist davon auszugehen, dass manche Aktionen unverhältnismäßig viel Zeit brauchen werden, aber das wird mit der Zeit besser und besser. Wenn Sie in einem bestimmten Fall einen wiederkehrenden Fehler bemerken, seien Sie bitte so freundlich und <%= mail_to_chiffre join('@', 'korap', 'ids-mannheim.de'), subject => 'I found a bug in the query system', begin %>lassen Sie es uns wissen<% end %>.</p>
-</section
+  <p>Anfragen in sehr großen Korpora oder mit komplexen Suchmustern können längere Zeit in Anspruch nehmen. Wird ein Zeit- oder Ressourcenlimit erreicht, kann die Suche vorzeitig beendet werden; die angezeigte Trefferzahl kann dann unvollständig sein. Versuchen Sie, das virtuelle Korpus einzuschränken oder die Anfrage zu präzisieren. Wenn Sie wiederholt auf Probleme stoßen, <%= mail_to_chiffre join('@', 'korap', 'ids-mannheim.de'), subject => 'I found a bug in the query system', begin %>lassen Sie es uns wissen<% end %>.</p>
+</section>
 
 <section>
   <h3>Ich möchte ein Problem melden - wie mache ich das?</h3>

@@ -23,7 +23,7 @@
   <dd>Krill is a Lucene-based backend engine that can search large corpora for occurrences of search patterns formulated in <%= ext_link_to 'KoralQuery', "https://korap.github.io/Koral/" %>.</dd>
 
   <dt><%= embedded_link_to('doc', 'Karang', 'development', 'karang') %></dt>
-  <dd>Karang is a Neo4j-based backend engine that can traverse large corpora represented as graphs.</dd>
+  <dd>Karang was developed as an experimental Neo4j-based backend for corpora represented as graphs.</dd>
 </dl>
 
 <h3>Team</h3>
@@ -55,7 +55,7 @@
     Joachim Bingel,
     <%= ext_link_to 'Elena Frick', "https://www.ids-mannheim.de/prag/personal/frick/" %>,
     Michael Hanl,
-    <%= ext_link_to 'Peter Harders', "https://perso.ids-mannheim.de/seiten/harders.html" %>,
+    <%= ext_link_to 'Peter Harders', "https://pub.ids-mannheim.de/autoren/ids/harders.html" %>,
     Carsten Schnober
   </dd>
 
