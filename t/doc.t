@@ -202,6 +202,21 @@ $t->get_ok('/doc/api' => { 'X-Forwarded-Host' => 'korap.ids-mannheim.de' })
   ->element_exists('#openapi > a[href="https://korap.ids-mannheim.de/api/v' . $api_version . '/openapi/"]');
 
 # Languages of dev pages
+for my $lang ('de-DE, en-US, en', 'en-US, en, de-DE') {
+  $t->get_ok('/doc/development' => { 'Accept-Language' => $lang })
+    ->status_is(200)
+    ->element_exists('h3 + dl > dd:nth-of-type(2) a[href="https://perso.ids-mannheim.de/seiten/tran.html"]');
+  my @team = map { my $s = $_->all_text; $s =~ s/\s+/ /g; $s =~ s/^ | $//g; $s }
+    @{$t->tx->res->dom->find('h3 + dl > dd')};
+  is_deeply(\@team, [
+    'Marc Kupietz',
+    'Franck Bodmer, Nils Diewald, Eliza Margaretha, Uyen-Nhu Tran, Helge Stallkamp, Rameela Yaddehige',
+    'Susanne Feix',
+    "Piotr Ba\x{144}ski, Joachim Bingel, Elena Frick, Michael Hanl, Peter Harders, Carsten Schnober",
+    "Cyril Belica, Piotr P\x{119}zik, Oliver Schonefeld"
+  ], "Team list ($lang)");
+}
+
 $t->get_ok('/doc/development/kalamar')
   ->status_is(200)
   ->text_is("title", "KorAP: Kalamar")

@@ -31,16 +31,15 @@
 <dl>
   <dt>Leitung</dt>
   <dd>
-    <%= ext_link_to 'Marc Kupietz', "https://www.ids-mannheim.de/digspra/personal/kupietz/" %>,
-    <%= ext_link_to 'Andreas Witt', "https://www.ids-mannheim.de/digspra/personal/witt/" %>
+    <%= ext_link_to 'Marc Kupietz', "https://www.ids-mannheim.de/digspra/personal/kupietz/" %>
   </dd>
 
   <dt>Wissenschaftliche Mitarbeit</dt>
   <dd>
     <%= ext_link_to 'Franck Bodmer', "https://perso.ids-mannheim.de/seiten/bodmer.html" %>,
     <%= ext_link_to 'Nils Diewald', "https://www.nils-diewald.de/" %>,
-    <%= ext_link_to 'Peter Harders', "https://perso.ids-mannheim.de/seiten/harders.html" %>,
     <%= ext_link_to 'Eliza Margaretha', "https://perso.ids-mannheim.de/seiten/margaretha.html" %>,
+    <%= ext_link_to 'Uyen-Nhu Tran', "https://perso.ids-mannheim.de/seiten/tran.html" %>,
     <%= ext_link_to 'Helge Stallkamp', "https://perso.ids-mannheim.de/seiten/krause.html" %>,
     <%= ext_link_to 'Rameela Yaddehige',"https://perso.ids-mannheim.de/seiten/yaddehige.html" %>
   </dd>
@@ -56,6 +55,7 @@
     Joachim Bingel,
     <%= ext_link_to 'Elena Frick', "https://www.ids-mannheim.de/prag/personal/frick/" %>,
     Michael Hanl,
+    <%= ext_link_to 'Peter Harders', "https://perso.ids-mannheim.de/seiten/harders.html" %>,
     Carsten Schnober
   </dd>
 
