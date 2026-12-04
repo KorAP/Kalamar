@@ -26,7 +26,7 @@ RUN cd /kalamar && \
        dev/robots.txt
 
 # Use alpine linux AS base image
-FROM alpine:3.22 AS kalamar
+FROM alpine:3.23 AS kalamar
 
 # cpm otherwise starts one worker per CPU, including on shared CI runners.
 ARG CPM_WORKERS=2
@@ -51,7 +51,9 @@ RUN apk update && \
 
 RUN curl -fsSL https://raw.githubusercontent.com/kupietz/cpm/main/cpm > /bin/cpm && chmod a+x /bin/cpm
 
+# Dumbbench still expects the pre-1.00 order statistics semantics.
 RUN cpm install --workers "$CPM_WORKERS" --test -g Cpanel::JSON::XS File::ShareDir::Install EV IO::Socket::Socks && \
+    cpm install --workers "$CPM_WORKERS" --test -g "https://cpan.metacpan.org/authors/id/S/SM/SMUELLER/Statistics-CaseResampling-0.19.tar.gz" && \
     cpm install --workers "$CPM_WORKERS" --test -g "https://github.com/KorAP/KorAP-XML-TEI/archive/refs/tags/v2.6.1.tar.gz" && \
     cpm install --workers "$CPM_WORKERS" --test -g "https://github.com/KorAP/KorAP-XML-Krill/archive/refs/tags/v0.64.tar.gz" && \
     cpm install --workers "$CPM_WORKERS" --test -g "https://github.com/KorAP/KorAP-XML-CoNLL-U/archive/refs/tags/v0.6.3.tar.gz"
@@ -62,6 +64,9 @@ COPY --from=assetbuilder /kalamar /kalamar
 WORKDIR /kalamar
 
 # Install Kalamar including all dependencies
+# Session::Token 1.503 uses C declarations incompatible with GCC 15's C23
+# default. Compile only that dependency in the previous C standard.
+RUN PERL_MM_OPT='CC="cc -std=gnu17"' cpm install --workers "$CPM_WORKERS" --test -g Session::Token
 RUN cpm install --workers "$CPM_WORKERS" --test -g
 
 # Remove all build dependencies
