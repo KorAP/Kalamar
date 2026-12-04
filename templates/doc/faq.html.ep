@@ -11,8 +11,8 @@
 
 <section>
   <h3>Why do some queries take a long time to finish, or in the end yield no results?</h3>
-  <p>In the alpha phase, part of our tasks is to optimize the system. In the beginning, one may expect some actions to take an inordinate amount of time, but this is getting better and better. If you notice a persistent failure in some specific case, please be so kind as to <%= mail_to_chiffre join('@', 'korap', 'ids-mannheim.de'), subject => 'I found a bug in the query system', begin %>let us know<% end %>.</p>
-</section
+  <p>Queries over very large corpora or involving complex search patterns can take longer to complete. If a time or resource limit is reached, the search may stop early and the displayed hit count may be incomplete. Try restricting the virtual corpus or refining the query. If you repeatedly encounter problems, please <%= mail_to_chiffre join('@', 'korap', 'ids-mannheim.de'), subject => 'I found a bug in the query system', begin %>let us know<% end %>.</p>
+</section>
 
 <section>
   <h3>I want to report an issue, how do I do it?</h3>

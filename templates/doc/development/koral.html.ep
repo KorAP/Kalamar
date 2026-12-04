@@ -4,8 +4,8 @@
 
 %= korap_overview 'koral'
 
-<p><strong>Main developer:</strong> Joachim Bingel</p>
+<p><strong>Development:</strong> Joachim Bingel, Nils Diewald, Michael Hanl, Eliza Margaretha, Franck Bodmer, Elena Irimia and <%= ext_link_to 'other contributors', "https://github.com/KorAP/Koral/graphs/contributors" %>.</p>
 
-<p>Koral is a library designed for the translation of different corpus query languages to <%= ext_link_to 'KoralQuery', 'https://korap.github.io/Koral/' %>. Currently supported query languages include <%= embedded_link_to 'doc', 'Cosmas II', 'ql', 'cosmas-2' %>, <%= embedded_link_to('doc', 'Annis QL', 'ql', 'annis') %>, <%= embedded_link_to('doc', 'Poliqarp+', 'ql', 'poliqarp-plus') %> (an extended version of Poliqarp) and <%= embedded_link_to('doc', 'CQL', 'ql', 'cql') %>.</p>
+<p>Koral is a library designed for the translation of different corpus query languages to <%= ext_link_to 'KoralQuery', 'https://korap.github.io/Koral/' %>. Currently supported query languages include <%= embedded_link_to 'doc', 'Cosmas II', 'ql', 'cosmas-2' %>, <%= embedded_link_to('doc', 'Annis QL', 'ql', 'annis') %>, <%= embedded_link_to('doc', 'Poliqarp+', 'ql', 'poliqarp-plus') %> (an extended version of Poliqarp), <%= embedded_link_to('doc', 'CQL', 'ql', 'cql') %>, <%= embedded_link_to('doc', 'CQP', 'ql', 'cqp') %> and <%= embedded_link_to('doc', 'FCS-QL', 'ql', 'fcsql') %>.</p>
 
 <p>Koral is open source and available on <%= ext_link_to 'GitHub', "https://github.com/KorAP/Koral" %>.</p>

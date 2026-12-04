@@ -205,7 +205,8 @@ $t->get_ok('/doc/api' => { 'X-Forwarded-Host' => 'korap.ids-mannheim.de' })
 for my $lang ('de-DE, en-US, en', 'en-US, en, de-DE') {
   $t->get_ok('/doc/development' => { 'Accept-Language' => $lang })
     ->status_is(200)
-    ->element_exists('h3 + dl > dd:nth-of-type(2) a[href="https://perso.ids-mannheim.de/seiten/tran.html"]');
+    ->element_exists('h3 + dl > dd:nth-of-type(2) a[href="https://perso.ids-mannheim.de/seiten/tran.html"]')
+    ->element_exists('h3 + dl > dd:nth-of-type(4) a[href="https://pub.ids-mannheim.de/autoren/ids/harders.html"]');
   my @team = map { my $s = $_->all_text; $s =~ s/\s+/ /g; $s =~ s/^ | $//g; $s }
     @{$t->tx->res->dom->find('h3 + dl > dd')};
   is_deeply(\@team, [
@@ -215,16 +216,26 @@ for my $lang ('de-DE, en-US, en', 'en-US, en, de-DE') {
     "Piotr Ba\x{144}ski, Joachim Bingel, Elena Frick, Michael Hanl, Peter Harders, Carsten Schnober",
     "Cyril Belica, Piotr P\x{119}zik, Oliver Schonefeld"
   ], "Team list ($lang)");
+  $t->get_ok('/doc/faq' => { 'Accept-Language' => $lang })
+    ->status_is(200)
+    ->content_unlike(qr/alpha[- ]phase/i)
+    ->content_like(qr/Ressourcenlimit|resource limit/);
+  $t->get_ok('/doc/development/koral' => { 'Accept-Language' => $lang })
+    ->status_is(200)
+    ->element_exists('a[href*="/doc/ql/cqp"]')
+    ->element_exists('a[href*="/doc/ql/fcsql"]');
 }
 
 $t->get_ok('/doc/development/kalamar')
   ->status_is(200)
   ->text_is("title", "KorAP: Kalamar")
+  ->element_exists('a[href="https://www.mojolicious.org/"]')
   ->content_like(qr!Main developer!);
 
 $t->get_ok('/doc/development/kalamar' => { 'Accept-Language' => 'de-DE, en-US, en' })
   ->status_is(200)
   ->text_is("title", "KorAP: Kalamar")
+  ->element_exists('a[href="https://www.mojolicious.org/"]')
   ->content_like(qr!Hauptentwickler!);
 
 

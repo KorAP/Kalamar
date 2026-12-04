@@ -1,6 +1,8 @@
 0.67.0-beta.13
         - Update the Docker base image to Alpine 3.23 with Perl 5.42.
         - Update the KorAP project team list.
+        - Refresh the development pages and FAQ, including query limits
+          and outdated links.
 
 0.67.0-beta.12
         - Show descriptions of German spaCy dependency labels in the
