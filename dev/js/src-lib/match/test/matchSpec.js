@@ -11,6 +11,7 @@ import matchTreeMenuClass from '../../buttongroup/buttongroup/menu.js';
 import attachementClass from '../match/attachement.js';
 import '../../hint/hint/foundries/cnx.js';
 import '../../hint/hint/foundries/mate.js';
+import '../../hint/hint/foundries/malt.js';
 import '../../hint/hint/foundries/spacy.js';
 import '../../util/util.js';
 
@@ -1192,7 +1193,7 @@ import '../../util/util.js';
         relExample
       ];
       const heights = snippets.map(snippet => {
-        const tree = matchRelClass.create(snippet);
+        const tree = new matchRelClass(snippet);
         const svg = document.body.appendChild(tree.element());
         try {
           tree.show();
@@ -1268,8 +1269,10 @@ import '../../util/util.js';
         const query = () => view.querySelector('p.query.fragment span:last-child')?.textContent;
 
         expect(query()).toBe(undefined);
+        expect(label('SUBJ').querySelector('title').textContent).toBe('Subject');
+        expect(label('SUBJ').getAttribute('aria-label')).toContain('Subject');
         // Undescribed labels do not show a generic query-by-example tooltip.
-        expect(label('SUBJ').querySelector('title')).toBeNull();
+        expect(label('dependency').querySelector('title')).toBeNull();
         click(label('SUBJ').querySelector('rect'));
         expect(query()).toBe('dependency(malt/d=SUBJ: [], [])');
         expect(label('SUBJ').getAttribute('aria-pressed')).toBe('true');

@@ -7,6 +7,8 @@
           arcs, labels and tokens (fixes #23).
         - Scroll foundry and layer columns with token/span annotations on
           small screens (fixes #30).
+        - Explain Malt dependency labels in the annotation assistant and
+          dependency relation tooltips (fixes #290).
 
 0.67.0-beta.12
         - Show descriptions of German spaCy dependency labels in the
