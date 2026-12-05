@@ -1,7 +1,8 @@
 "use strict";
 
 define(['hint', 'hint/input', 'hint/contextanalyzer', 'hint/menu', 'hint/item',
-        'hint/foundries', 'hint/foundries/corenlp', 'hint/foundries/spacy'],
+        'hint/foundries', 'hint/foundries/corenlp', 'hint/foundries/spacy',
+        'hint/foundries/malt'],
 function (hintClass, inputClass, contextClass, menuClass, menuItemClass, foundriesClass) {
 
   function emitKeyboardEvent (element, type, letter, keyCode) {
@@ -597,6 +598,27 @@ function (hintClass, inputClass, contextClass, menuClass, menuItemClass, foundri
       expect(foundriesClass.getDesc("spacy/d=", "oa")).toBe("Accusative object (direct object)");
       expect(foundriesClass.getDesc("spacy/d=", "sb")).toBe("Subject");
       expect(foundriesClass.getDesc("spacy/d=", "OA")).toBeUndefined();
+    });
+
+    it('should explain all existing Malt dependency labels without changing their actions', function () {
+      const hint = hintClass.create({inputField: input});
+      const deps = hint.menu("malt/d=");
+      const labels = ["-PUNCT-", "-UNKNOWN-", "ADV", "APP", "ATTR", "AUX",
+        "AVZ", "CJ", "DET", "EXPL", "GMOD", "GRAD", "KOM", "KON", "KONJ",
+        "NEB", "OBJA", "OBJC", "OBJD", "OBJG", "OBJI", "OBJP", "PAR",
+        "PART", "PN", "PP", "PRED", "REL", "ROOT", "S", "SUBJ", "SUBJC",
+        "ZEIT", "gmod-app", "koord"];
+      expect(Array.from({length: deps.length()}, (_, i) => deps.item(i).action()))
+        .toEqual(labels.map(label => label + " "));
+      labels.forEach((label, i) => {
+        const desc = foundriesClass.getDesc("malt/d=", label);
+        expect(desc).toBeTruthy();
+        expect(deps.item(i).desc()).toBe(desc);
+      });
+      expect(foundriesClass.getDesc("malt/d=", "OBJA")).toBe("Accusative object (direct object)");
+      expect(foundriesClass.getDesc("malt/d=", "GMOD")).toBe("Genitive attribute");
+      expect(foundriesClass.getDesc("malt/d=", "SUBJ")).toBe("Subject");
+      expect(foundriesClass.getDesc("malt/d=", "subj")).toBeUndefined();
     });
 
     xit('should remove all menus on escape');

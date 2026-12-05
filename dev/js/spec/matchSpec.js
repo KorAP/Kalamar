@@ -13,6 +13,7 @@ define(['match',
         'match/attachement',
         'hint/foundries/cnx',
         'hint/foundries/mate',
+        'hint/foundries/malt',
         'hint/foundries/spacy'], function (
           matchClass,
           tableClass,
@@ -1241,8 +1242,10 @@ define(['match',
         const query = () => view.querySelector('p.query.fragment span:last-child')?.textContent;
 
         expect(query()).toBe(undefined);
+        expect(label('SUBJ').querySelector('title').textContent).toBe('Subject');
+        expect(label('SUBJ').getAttribute('aria-label')).toContain('Subject');
         // Undescribed labels do not show a generic query-by-example tooltip.
-        expect(label('SUBJ').querySelector('title')).toBeNull();
+        expect(label('dependency').querySelector('title')).toBeNull();
         click(label('SUBJ').querySelector('rect'));
         expect(query()).toBe('dependency(malt/d=SUBJ: [], [])');
         expect(label('SUBJ').getAttribute('aria-pressed')).toBe('true');
