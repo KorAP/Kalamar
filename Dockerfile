@@ -67,7 +67,8 @@ WORKDIR /kalamar
 # Session::Token 1.503 uses C declarations incompatible with GCC 15's C23
 # default. Compile only that dependency in the previous C standard.
 RUN PERL_MM_OPT='CC="cc -std=gnu17"' cpm install --workers "$CPM_WORKERS" --test -g Session::Token
-RUN cpm install --workers "$CPM_WORKERS" --test -g
+RUN cpm install --workers "$CPM_WORKERS" --test -g && \
+    rm -f /kalamar/kalamar.secret /kalamar/kalamar.secret.json
 
 # Remove all build dependencies
 RUN rm /bin/cpm && \
@@ -83,7 +84,9 @@ RUN rm /bin/cpm && \
 
 # Record all language/library resources before slimming. The same checker is
 # run again in a fresh process against the finished slim image.
-RUN perl script/check-runtime --record /kalamar/runtime-manifest.json
+RUN perl script/check-runtime --record /kalamar/runtime-manifest.json && \
+    test ! -e /kalamar/kalamar.secret && \
+    test ! -e /kalamar/kalamar.secret.json
 
 RUN addgroup -S korap && \
     adduser -S kalamar -G korap && \

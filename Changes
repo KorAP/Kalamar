@@ -9,6 +9,8 @@
           small screens (fixes #30).
         - Explain Malt dependency labels in the annotation assistant and
           dependency relation tooltips (fixes #290).
+        - Exclude generated cookie-signing secrets from Docker images and
+          verify their absence before publication.
 
 0.67.0-beta.12
         - Show descriptions of German spaCy dependency labels in the
