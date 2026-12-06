@@ -3,6 +3,7 @@
  * annotations of a match.
  */
 import matchQueryCreator from './match/querycreator.js';
+import infoLayerClass from './match/infolayer.js';
 import '../util/util.js';
 
   /*
@@ -198,6 +199,8 @@ import '../util/util.js';
         else if (c.nodeType === 3) {
           const text = c.nodeValue;
           const start = t._textOffset;
+          // Krill's primary-data offsets count Unicode code points, not
+          // JavaScript (or Java) UTF-16 code units.
           const length = Array.from(text).length;
           t._textOffset += length;
           if (!c.nodeValue.match(/^\s+$/)) {
@@ -298,7 +301,7 @@ import '../util/util.js';
       }
 
       const [foundry, layer] = key.split('/');
-      const order = ['speech', 'ne', 's', 'e'].indexOf(layer) + ':' + key;
+      const order = infoLayerClass.tableSpanOrder(layer) + ':' + key;
       const next = [...this._spanBody.rows].find(row => row.dataset.spanOrder > order);
       for (const lane of lanes) {
         const row = d.createElement('tr');

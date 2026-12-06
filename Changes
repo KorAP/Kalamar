@@ -27,6 +27,7 @@
 0.67.0-beta.11
         - Create Poliqarp+ dependency queries by selecting relation arcs and
           optionally constraining their source and target words (#68).
+        - Remove dependency tree resize listeners when closing the view.
         - Handle unlabelled relation links when rendering dependency trees.
         - Quote literal span and relation labels correctly in query by example.
         - Select constituents and words in constituency trees to construct
