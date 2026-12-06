@@ -9,6 +9,9 @@ define(function () {
   const _AvailableRE =
     new RegExp("^([^\/]+?)\/([^=]+?)(?:=(spans|rels|tokens))?$");
 
+  // Flat span layers in their display order in the token table.
+  const _tableSpanLayers = ['speech', 'ne', 's', 'e'];
+
   return {
     /**
      * Create new match information
@@ -58,8 +61,12 @@ define(function () {
      * named entities as tokens even when they also contain indexed spans.
      */
     isTableSpan : function () {
-      return (this.type === 'spans' && ['speech', 's', 'e', 'ne'].includes(this.layer)) ||
+      return (this.type === 'spans' && this.tableSpanOrder(this.layer) !== -1) ||
         (this.type === 'tokens' && this.layer === 'ne');
+    },
+
+    tableSpanOrder : function (layer) {
+      return _tableSpanLayers.indexOf(layer);
     }
   };
 });

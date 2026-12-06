@@ -1034,7 +1034,7 @@ define(['match',
       const spanRequests = [];
       KorAP.API.getMatchInfo = function (match, params, cb) {
         if (!params.spanView) {
-          cb({snippet: '<span title="tt/p:VVIMP">Go</span> ' +
+          cb({snippet: '<span title="tt/p:XY">😀</span> ' +
             '<mark><span title="tt/p:VVFIN">now</span></mark>' +
             '<span title="tt/p:$.">!</span> ' +
             '<span title="tt/p:VVIMP">Stay</span><span title="tt/p:$.">.</span>'});
@@ -1042,18 +1042,20 @@ define(['match',
         }
         spanRequests.push([params.layer, params.foundry]);
         cb({spanView: {
-          text: '😀 He Go now! Stay.',
-          matchStart: 8,
-          matchEnd: 11,
+          // Krill measures offsets in code points. Include an astral
+          // character both outside and inside the token snippet.
+          text: '😀 He 😀 now! Stay.',
+          matchStart: 7,
+          matchEnd: 10,
           spans: [
-            {layer: 'qm/speech', label: 'direct', start: 2, end: 12},
-            {layer: 'qm/speech', label: 'direct', start: 13, end: 18},
-            {layer: 'corenlp/ne', label: 'LOC', start: 5, end: 11},
-            {layer: 'corenlp/ne', label: 'LOC:part', start: 8, end: 11},
-            {layer: 'spacy/ne', label: 'ORG', start: 13, end: 17},
-            {layer: 'base/s', label: 's', start: 5, end: 12},
-            {layer: 'base/s', label: 'p', start: 5, end: 18},
-            {layer: 'test/e', label: 'within', start: 13, end: 18}
+            {layer: 'qm/speech', label: 'direct', start: 2, end: 11},
+            {layer: 'qm/speech', label: 'direct', start: 12, end: 17},
+            {layer: 'corenlp/ne', label: 'LOC', start: 5, end: 10},
+            {layer: 'corenlp/ne', label: 'LOC:part', start: 7, end: 10},
+            {layer: 'spacy/ne', label: 'ORG', start: 12, end: 16},
+            {layer: 'base/s', label: 's', start: 5, end: 11},
+            {layer: 'base/s', label: 'p', start: 5, end: 17},
+            {layer: 'test/e', label: 'within', start: 12, end: 17}
           ].filter(span => span.layer.endsWith('/' + params.layer))
         }});
       };
@@ -1067,6 +1069,8 @@ define(['match',
       const table = element.querySelector('.matchtable table');
       expect(table.tBodies[0].classList.contains('span-annotations')).toBe(false);
       expect(table.tBodies[table.tBodies.length - 1].classList.contains('span-annotations')).toBe(true);
+      expect([...table.querySelectorAll('tbody.span-annotations tr')].map(row => row.cells[1].textContent))
+        .toEqual(['<speech>', '<ne>', '<ne>', '<ne>', '<s>', '<e>']);
       const speech = table.querySelectorAll('.span-annotation[data-span-layer="qm/speech"]');
       expect([...speech].map(cell => cell.colSpan)).toEqual([3, 2]);
       expect(speech[0].classList.contains('continues-left')).toBe(true);
