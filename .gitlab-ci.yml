@@ -1,10 +1,6 @@
 image: docker:latest
 
-# This pipeline and Mint use the runner-mounted Docker socket.
 variables:
-  FF_NETWORK_PER_BUILD: "true"
-  DOCKER_HOST: unix:///var/run/docker.sock
-  DOCKER_TLS_CERTDIR: ""
   CPM_WORKERS: "2"
 
 stages:
@@ -22,7 +18,6 @@ build-docker:
   stage: build
   resource_group: kalamar-docker-build
   before_script:
-    - test -S /var/run/docker.sock
     - docker info
     - apk update
     - apk add --no-cache git xz
@@ -52,7 +47,6 @@ push-dockerhub:
       when: manual
     - when: never
   script:
-    - test -S /var/run/docker.sock
     - docker info
     - IMAGE_TAG="${CI_COMMIT_TAG#v}"
     - apk update
