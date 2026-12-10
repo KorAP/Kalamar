@@ -65,6 +65,7 @@ function _sequence (items) {
     const last = sequence[sequence.length - 1];
     if (last && last.end > item.start) {
       last.query = 'overlaps(' + last.query + ', ' + query + ')';
+      last.end = Math.max(last.end, item.end);
     }
     else {
       sequence.push({start: item.start, end: item.end, query: query});
