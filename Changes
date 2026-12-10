@@ -1,113 +1,75 @@
-0.67.0-beta.13
-        - Update the Docker base image to Alpine 3.23 with Perl 5.42.
-        - Update the KorAP project team list.
-        - Refresh the development pages and FAQ, including query limits
-          and outdated links.
-        - Fit the height of dependency relation views to the displayed
-          arcs, labels and tokens (fixes #23).
-        - Scroll foundry and layer columns with token/span annotations on
-          small screens (fixes #30).
-        - Explain Malt dependency labels in the annotation assistant and
-          dependency relation tooltips (fixes #290).
+0.67.0 2026-12-11
+        - Security update for Mojolicious (diewald)
         - Exclude generated cookie-signing secrets from Docker images and
-          verify their absence before publication.
-
-0.67.0-beta.12
-        - Show descriptions of German spaCy dependency labels in the
-          annotation assistant and in dependency relation tooltips.
-        - Improve documentation of dependency annotations and queries.
-        - Leave clearance below the span annotations for the scrollbar.
-        - Quote literal token annotations and reserved Poliqarp+ words in
-          query by example, preserving whitespace and morphological key:value
-          pairs (fixes #289; full verbatim support requires KorAP/Koral#290).
-        - Keep sidebar layout consistent across navigation and screen
-          resizing, and position the annotation assistant at the query
-          caret (backports #246, #248 and #260).
-        - Open embedded documentation links outside the help pages in the
-          tutorial viewer and keep fragments and existing query parameters.
-
-0.67.0-beta.11
-        - Create Poliqarp+ dependency queries by selecting relation arcs and
-          optionally constraining their source and target words (#68).
-        - Remove dependency tree resize listeners when closing the view.
-        - Handle unlabelled relation links when rendering dependency trees.
-        - Quote literal span and relation labels correctly in query by example.
-        - Select constituents and words in constituency trees to construct
-          nested containment queries and sequences (#68).
-
-0.67.0-beta.10
-        - Display direct speech, sentences, events and named entities in the
-          combined Tokens/Spans match table as compact, clickable multi-column
-          annotations with centred labels. Combine span and token annotations
-          in query by example. Keep constituency trees and dependency arcs
-          under Relations. Requires Krill's structured match-info span response
-          (#286, #287).
-
-0.67.0-beta.7
+          verify their absence before publication (kupietz)
+        - Show direct speech, sentences, events and named entities as
+          clickable spans in the combined Tokens/Spans match table and
+          support them in query by example (kupietz, fixes #286, #287).
+          Requires Krill >= 1.0; older versions show token annotations only.
+        - Create dependency queries by selecting arcs, and constituency
+          queries by selecting constituents and words in tree views
+          (kupietz, fixes #68)
+        - Quote literal annotations and reserved Poliqarp+ words in query by
+          example (kupietz, fixes #289; full verbatim support requires
+          KorAP/Koral#290)
+        - Explain spaCy and Malt dependency labels in the annotation
+          assistant and in relation tooltips, and suggest German spaCy
+          labels (kupietz, fixes #285, #290)
         - Suggest short standard named-entity tags (LOC, MISC, ORG, PER)
           for corenlp/ne in the annotation assistant (kupietz; with AI
           assistance, Claude Opus 5.5 / Antigravity)
         - Allow deployments to select individual layers in the annotation
-          assistant, including the CoreNLP named-entity layer on its own.
-        - Suggest German spaCy dependency labels in the annotation assistant
-          (fixes #285).
-
-0.67.0-beta.6
-        - Keep export progress compact below the action button, announce its
-          status, and replace the completed bar with a download-started message.
-          Prevent duplicate submissions and allow retries after errors
-          (kupietz; with AI assistance, Codex)
-        - Place export options next to the hit limit and group expanded
-          settings with the toggle in a box sized to its content; keep narrow
-          panels left-aligned and improve the export button spacing (kupietz; with AI assistance, Codex)
-        - Limit Docker CI build concurrency and compression memory, and use
-          the runner socket consistently for building and slimming (kupietz)
-
-0.67.0-beta.5
-        - Expose public maintenance schedules at maintenance.json for API
-          clients, with freshness information and a bounded cold-cache wait
-          (kupietz; with AI assistance, Codex)
-
-0.67.0-beta.4
-        - Show the date once for maintenance windows on the same day,
-          including single all-day events (kupietz; with AI assistance, Codex)
-        - Center search hits by default; configured alignment overrides
-          remain available (kupietz; with AI assistance, Codex)
-        - Add optional host-specific downtime notices through the
-          intro.announcements content block, without exposing calendar/host
-          metadata. Bundle the shared implementation and tests in the source
-          tree and install its dependencies through Makefile.PL for both
-          source and Docker setups (kupietz; with AI assistance, Codex)
-        - Preserve all Perl language resources in slim Docker images and
-          verify their hashes and all DateTime locales after slimming;
-          explicitly check Dutch, Romanian, Bulgarian and Czech dates
-          and collation (kupietz; with AI assistance, Codex)
+          assistant (kupietz)
+        - Fit the height of dependency relation views to their content
+          (kupietz, fixes #23)
+        - Scroll foundry and layer columns with the annotations on small
+          screens (kupietz, fixes #30)
+        - Handle unlabelled relation links in dependency trees and remove
+          their resize listeners on closing (kupietz)
+        - Fix content display when resizing window (uyen-nhu, fixes #248)
+        - Fix content movement on pages with open sidebar (uyen-nhu,
+          fixes #246)
+        - Fix dropdown annotation assistant position (uyen-nhu, fixes #260)
+        - Open embedded documentation links outside the help pages in the
+          tutorial viewer (diewald)
+        - Document dependency and constituency queries, refresh the
+          development pages and FAQ, and update the team list (kupietz)
         - Offer the export of matches as a built-in feature, enabled by
           the single setting "export" (or KALAMAR_EXPORT_SERVICE), without
           plugin registration, iframe and sandbox permissions.
-          Requires the export service with export/config (kupietz)
-        - Fix proxy mounts not passing requests to their root path
+          Requires the export service with export/config (kupietz; with AI
+          assistance, Codex)
+        - Show relative search frequencies in IPM on demand and reuse verified
+          corpus sizes across searches (kupietz, resolves #282)
+        - Show zero match counts instead of an empty number (kupietz)
+        - Mark match counts stopped by the memory limit as minimums
           (kupietz)
-        - Pass the authorization of the session to proxy mounts marked
-          with pass_auth, so the export plugin no longer needs to read
-          the session cookie (kupietz)
-        - Do not pass the session cookie to proxy mounts marked with
-          pass_auth (kupietz)
-        - Exclude temporary FastMmap test caches from slim Docker images
+        - Center search hits by default; configured alignment overrides
+          remain available (kupietz; with AI assistance, Codex)
+        - Add optional host-specific downtime notices through the
+          intro.announcements content block, and expose public maintenance
+          schedules at maintenance.json for API clients
           (kupietz; with AI assistance, Codex)
         - Add optional CorpusIssues plugin with localized documentation
           and a link below Corpus, using navigation ContentBlocks
           (kupietz; with AI assistance, Claude Opus 5.5 and Codex)
-        - Match the page language in development mode and HTML metadata
+        - Pass the authorization of the session to proxy mounts marked
+          with pass_auth, but not the session cookie (kupietz)
+        - Fix proxy mounts not passing requests to their root path
           (kupietz)
-        - Show zero match counts instead of an empty number (kupietz)
-        - Mark match counts stopped by the memory limit as minimums
-          (kupietz)
-        - Show relative search frequencies in IPM on demand and reuse verified
-          corpus sizes across searches (kupietz, resolves #282)
         - Make proxy timeouts govern all user agents and the server
           connection, so the UI can wait as long as the API proxy
           (kupietz, fixes #280)
+        - Update the Docker base image to Alpine 3.23 with Perl 5.42
+          (kupietz)
+        - Preserve all Perl language resources in slim Docker images
+          (kupietz; with AI assistance, Codex)
+        - Exclude temporary FastMmap test caches from slim Docker images
+          (kupietz; with AI assistance, Codex)
+        - Limit Docker CI build concurrency and compression memory, and use
+          the runner socket consistently for building and slimming (kupietz)
+        - Match the page language in development mode and HTML metadata
+          (kupietz)
         - Link added to Sophie Nesterovskij's Poliqarp+ documentation 
         - Update vitest (diewald)
         - Migration state to ES6 (hebasta)
