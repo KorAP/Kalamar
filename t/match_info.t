@@ -54,6 +54,15 @@ $t->get_ok('/corpus/WPD15/232/39681/p2133-2134?spans=false&foundry=*&_format=jso
   ->header_isnt('X-Kalamar-Cache', 'true')
   ;
 
+# Direct link to a match
+$t->get_ok('/corpus/WPD15/232/39681/p2133-2134')
+  ->status_is(200)
+  ->content_type_is('text/html;charset=UTF-8')
+  ->element_exists_not('div.notify')
+  ->element_exists('li[data-text-sigle="WPD15/232/39681"]')
+  ->text_is('div.meta span', 'WPD15/232/39681')
+  ;
+
 $t->get_ok('/corpus/GOE/AGF/02286/p75682-75683?_format=json&response-pipe=glemm')
   ->status_is(200)
   ->json_is('/textSigle', 'GOE/AGF/02286')

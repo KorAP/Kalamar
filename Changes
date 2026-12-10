@@ -26,6 +26,7 @@
           screens (kupietz, fixes #30)
         - Handle unlabelled relation links in dependency trees and remove
           their resize listeners on closing (kupietz)
+        - Fix opening a direct link to a single match (kupietz)
         - Fix content display when resizing window (uyen-nhu, fixes #248)
         - Fix content movement on pages with open sidebar (uyen-nhu,
           fixes #246)
