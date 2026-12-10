@@ -199,9 +199,10 @@ sub startup {
   $conf->{api_version} //= $ENV{KALAMAR_API_VERSION} || $API_VERSION;
 
   # Add development path
-  if ($self->mode eq 'development') {
+  # (The ES module based frontend in dev/js/src-lib is served in all modes)
+  # if ($self->mode eq 'development') {
     push @{$self->static->paths}, 'dev';
-  };
+  # };
 
   # Set proxy timeouts
   if (defined $conf->{proxy_inactivity_timeout}) {

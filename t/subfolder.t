@@ -26,7 +26,8 @@ $t->post_ok('/user/login' => form => { handle_or_email => 'test', pwd => 'fail' 
 $t->get_ok('/')
   ->status_is(200)
   ->element_exists('link[rel=stylesheet][href^=/css/kalamar-]')
-  ->element_exists('script[src^=/js/kalamar-]')
+#  ->element_exists('script[src^=/js/kalamar-]')
+  ->element_exists('script[type=module][src^=/js/src-lib/]')
   ->element_exists('div.notify-error')
   ->text_is('div.notify-error', 'Bad CSRF token')
   ->element_exists('input[name=handle_or_email][value=test]')
@@ -82,7 +83,8 @@ $t->app->mode('production');
 $t->get_ok('/')
   ->status_is(200)
   ->element_exists('link[rel=stylesheet][href^=/korap/test/css/kalamar-]')
-  ->element_exists('script[src^=/korap/test/js/kalamar-]')
+#  ->element_exists('script[src^=/korap/test/js/kalamar-]')
+  ->element_exists('script[type=module][src^=/korap/test/js/src-lib/]')
   ;
 
 is('kalamar-koraptest',$t->app->sessions->cookie_name);

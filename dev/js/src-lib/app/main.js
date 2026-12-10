@@ -1,6 +1,7 @@
 /**
- * This file defines the development environment
- * of the application.
+ * Entry point of the application.
+ * Loads the localization matching the lang attribute of the page,
+ * followed by the language specific app module and the default foundries.
  */
 
 // Match the server-rendered language, just as the production bundles do.

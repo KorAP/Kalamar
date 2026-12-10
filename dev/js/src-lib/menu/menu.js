@@ -15,10 +15,10 @@
  * TODO: Support space separated list of prefixes so "co no" will highlight "common noun"
  */
 
-import defaultItemClass from './menu/item';
-import defaultPrefixClass from './menu/prefix';
-import defaultLengthFieldClass from './menu/lengthField';
-import sliderClass from './menu/slider';
+import defaultItemClass from './menu/item.js';
+import defaultPrefixClass from './menu/prefix.js';
+import defaultLengthFieldClass from './menu/lengthField.js';
+import sliderClass from './menu/slider.js';
 
 const menuLimit = 8;
 

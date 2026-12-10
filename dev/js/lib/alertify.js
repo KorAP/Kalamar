@@ -623,4 +623,6 @@
 		global.alertify = new Alertify();
 	}
 
-}(this));
+// }(this));
+// "this" is undefined in ES modules
+}(typeof window !== "undefined" ? window : this));
