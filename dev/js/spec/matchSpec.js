@@ -1100,6 +1100,36 @@ define(['match',
       eventSpan.querySelector('button').click();
       expect(fragment()).toBe("<test/e='within'>");
     });
+
+    it('continues a sequence behind the last of several overlapping spans', function () {
+      const element = matchElementFactory();
+      element.setAttribute('data-available-info', 'tt/p=tokens qm/speech=spans');
+      matchClass.create(element).open();
+      KorAP.API.getMatchInfo = function (match, params, cb) {
+        // Tokens a (0), b (2), c (4), d (6), e (8)
+        cb(params.spanView ? {spanView: {
+          text: 'a b c d e',
+          matchStart: 0,
+          spans: [
+            {layer: 'qm/speech', label: 'x', start: 0, end: 3},
+            {layer: 'qm/speech', label: 'y', start: 2, end: 7},
+            {layer: 'qm/speech', label: 'z', start: 6, end: 9}
+          ]
+        }} : {snippet: '<mark><span title="tt/p:A">a</span></mark> <span title="tt/p:B">b</span> ' +
+          '<span title="tt/p:C">c</span> <span title="tt/p:D">d</span> <span title="tt/p:E">e</span>'});
+      };
+      element.querySelector('p.ref .info').click();
+      const click = value => element.querySelector('.span-annotation[data-span-value="' + value + '"] button').click();
+      const fragment = () => element.querySelector('p.query.fragment span:last-child').textContent;
+      const token = [...element.querySelectorAll('.matchtable td')].find(cell => cell.textContent === 'E');
+      click('x');
+      click('y');
+      token.click();
+      expect(fragment()).toBe('overlaps(<qm/speech=x>, <qm/speech=y>)[tt/p=E]');
+      token.click();
+      click('z');
+      expect(fragment()).toBe('overlaps(overlaps(<qm/speech=x>, <qm/speech=y>), <qm/speech=z>)');
+    });
   });
 
 
