@@ -12,7 +12,7 @@
     data-info="<%== b(encode_json(\%match_data))->decode->xml_escape %>"
     id="<%= $id %>"<% if (current_route eq 'match') { %> class="active"<% } =%>>
 %# This should be done using JavaScript
-% my @vfields_fields = @{stash('vfields_fields')};
+% my @vfields_fields = @{stash('vfields_fields') // ['textSigle']};
 % my $is_new = ($text_sigle ne (stash('last_text_sigle') // ''));
 % my $flip = stash('flip') // 'flip';
 % if ($is_new) {
