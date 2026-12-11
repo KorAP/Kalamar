@@ -196,6 +196,10 @@ import './state/state.js';
     document.addEventListener('DOMContentLoaded', function() {
       const dropdown = document.querySelector('.dropdown');
       const dropdownContent = document.querySelector('.dropdown-content');
+
+      // The dropdown is missing in embedded pages
+      if (!dropdown || !dropdownContent)
+        return;
       
       dropdown.addEventListener('mouseenter', function() {
         dropdownContent.style.display = 'block';
@@ -332,16 +336,17 @@ import './state/state.js';
       const aside = document.querySelector('aside');
 
       if (aside && aside.classList.contains('active') && !aside.classList.contains('off') && !isSmallScreen) {
-        header.classList.add('shifted');
-        if (!results) {
+        // header and footer are missing in embedded pages
+        if (header) header.classList.add('shifted');
+        if (!results && main) {
           main.classList.add('shifted');
         }
-        footer.classList.add('shifted');
+        if (footer) footer.classList.add('shifted');
         adjustHintPosition();
       } else {
-        header.classList.remove('shifted');
-        main.classList.remove('shifted');
-        footer.classList.remove('shifted');
+        if (header) header.classList.remove('shifted');
+        if (main) main.classList.remove('shifted');
+        if (footer) footer.classList.remove('shifted');
         adjustHintPosition();
       }
     }
