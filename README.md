@@ -97,6 +97,19 @@ perl script/kalamar daemon
 
 Kalamar will then be available at `localhost:3000` in your browser.
 
+The JavaScript is delivered as a bundle created by `npm run build`
+(run before `grunt`). In development mode (`MOJO_MODE=development`)
+the ES modules in `dev/js/src-lib` are served unbundled instead,
+so changes are visible after a reload without rebuilding.
+To do the same in another mode, e.g. to use the configuration
+`kalamar.myconf.conf`, set the environment variable `KALAMAR_JS_UNBUNDLED`
+or the configuration option `js_unbundled`:
+
+```shell
+KALAMAR_JS_UNBUNDLED=1 MOJO_MODE=myconf perl script/kalamar daemon
+```
+
+
 By default, Kalamar tries to connect to `https://korap.ids-mannheim.de/api/`,
 followed by the most current version of the API.
 You may change that endpoint to the KorAP API provider in the configuration

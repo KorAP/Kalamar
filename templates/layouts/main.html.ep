@@ -42,7 +42,8 @@
     <link rel="apple-touch-icon" href="<%= url_for '/img/apple-touch-icon.png' %>" />
     <link href="<%= stash 'prefix' %>/favicon.ico" rel="shortcut icon" type="image/x-icon" /> 
 
-% if ($c->app->mode eq 'development') {
+%# Previously: % if ($c->app->mode eq 'development') {
+% if (stash('js_unbundled') // $c->app->mode eq 'development') {
     <link href="<%= stash 'prefix' %>/css/kalamar-<%= $Kalamar::VERSION %>.css?v=<%= random_string %>" type="text/css" rel="stylesheet" />
 %# RequireJS based development (dev/js/src)
 %#    <script data-main="/js/src/app/devel" src="/js/lib/require.js" async="async" defer="defer"></script>
@@ -52,8 +53,10 @@
     <link href="<%= stash 'prefix' %>/css/kalamar-<%= $Kalamar::VERSION %>.css" type="text/css" rel="stylesheet" />
 %# Bundle based on RequireJS (dev/js/src)
 %#    <script src="<%= (stash('prefix') // '') . '/js/' . loc('jsFile', 'kalamar-' . $Kalamar::VERSION . '-en.js') %>" async="async" defer="defer"></script>
-%# ES module based (dev/js/src-lib)
-    <script type="module" src="<%= (stash('prefix') // '') %>/js/src-lib/app/main.js"></script>
+%# ES module based (dev/js/src-lib) without bundling
+%#    <script type="module" src="<%= (stash('prefix') // '') %>/js/src-lib/app/main.js"></script>
+%# Bundle based on ES modules (created by "npm run build")
+    <script src="<%= (stash('prefix') // '') . '/js/' . loc('jsFile', 'kalamar-' . $Kalamar::VERSION . '-en.js') %>" async="async" defer="defer"></script>
 % };
       
     

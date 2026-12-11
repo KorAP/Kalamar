@@ -13,6 +13,7 @@ COPY . /kalamar
 
 RUN cd /kalamar && \
     npm install && \
+    npm run build && \
     grunt && \
     rm -rf node_modules \
            dev/css  \

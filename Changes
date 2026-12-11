@@ -52,6 +52,10 @@
         - Security update for Mojolicious (diewald)
         - Migrate plugin to ES6 (hebasta)
         - Migrate init to ES6 (hebasta)
+        - Fix tutorial bug, queries can be selected again (hebasta)
+        - Add missing ES6 tests in viewSpec (hebasta)
+        - Bundle ES6 (hebasta)
+
 
 0.66 2026-09-02'
         - Fix link to NEGRA corpus (diewald)

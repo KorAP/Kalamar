@@ -181,8 +181,13 @@ module.exports = function(grunt) {
   grunt.registerTask('img', ['imagemin','copy']);
   grunt.registerTask('js', ['requirejs']);
   grunt.registerTask('css', ['sass']);
+  // The JavaScript bundles are created by "npm run build" (vite)
+  // grunt.registerTask(
+  //   'default',
+  //   ['requirejs', 'terser', 'imagemin', 'sass', 'copy']
+  // );
   grunt.registerTask(
     'default',
-    ['requirejs', 'terser', 'imagemin', 'sass', 'copy']
+    ['imagemin', 'sass', 'copy']
   );
 };

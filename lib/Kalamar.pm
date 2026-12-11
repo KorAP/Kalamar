@@ -199,10 +199,25 @@ sub startup {
   $conf->{api_version} //= $ENV{KALAMAR_API_VERSION} || $API_VERSION;
 
   # Add development path
-  # (The ES module based frontend in dev/js/src-lib is served in all modes)
+  # (The ES modules in dev/js/src-lib are served unbundled in development mode,
+  # if the KALAMAR_JS_UNBUNDLED environment variable is set to 1
+  # or if js_unbundled is set in the configuration)
+  # Previously:
   # if ($self->mode eq 'development') {
+  my $js_unbundled;
+  if (defined $ENV{KALAMAR_JS_UNBUNDLED}) {
+    $js_unbundled = $ENV{KALAMAR_JS_UNBUNDLED} ? 1 : 0;
+  }
+  elsif (exists $conf->{js_unbundled}) {
+    $js_unbundled = $conf->{js_unbundled} ? 1 : 0;
+  };
+
+  # Without explicit setting, the mode decides (checked in the layout)
+  $self->defaults(js_unbundled => $js_unbundled) if defined $js_unbundled;
+
+  if ($js_unbundled // $self->mode eq 'development') {
     push @{$self->static->paths}, 'dev';
-  # };
+  };
 
   # Set proxy timeouts
   if (defined $conf->{proxy_inactivity_timeout}) {

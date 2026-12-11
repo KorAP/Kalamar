@@ -6,6 +6,7 @@
 !/LICENSE
 !/Makefile.PL
 !/package.json
+!/vite.config.mjs
 !/dev
 !/lib
 !/script
