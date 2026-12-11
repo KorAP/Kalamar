@@ -16,7 +16,8 @@
  * 
  * TODO: After upgrading to ES 6
  * - use optional chaining operator (for example see below)
- */
+ * TODO: Could be further modularized.
+ * */
 
 import matchClass from './match/match.js';
 import hintClass from './hint/hint.js';

@@ -44,7 +44,6 @@
         - Migrate match, match table and match relations to ES6 (hebasta)
         - Migrate api to ES6 (hebasta)
         - Migrate app to ES6 (hebasta)
-        - Migrate init to ES6 (hebasta)
         - Delete unneccessary match spec tests (hebasta)
         - Fix content display when resizing window (uyen-nhu, closes #248)
         - Fix dropdown annotation assistant position (uyen-nhu, closes #260)
@@ -52,6 +51,7 @@
         - Fixes fail in tour spec (hebasta)
         - Security update for Mojolicious (diewald)
         - Migrate plugin to ES6 (hebasta)
+        - Migrate init to ES6 (hebasta)
 
 0.66 2026-09-02'
         - Fix link to NEGRA corpus (diewald)
