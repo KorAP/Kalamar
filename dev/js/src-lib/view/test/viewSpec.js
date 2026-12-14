@@ -1,5 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import viewClass from '../view.js';
+import metaViewClass from '../match/meta.js';
+import relViewClass from '../match/relations.js';
+import tokenViewClass from '../match/tokentable.js';
+import kqViewClass from '../result/koralquery.js';
+import '../../util/util.js';
 
   describe('KorAP.View', function () {
     it('should be initializable', function () {
@@ -46,6 +51,82 @@ import viewClass from '../view.js';
       expect(e.classList.contains('show')).toBeTruthy();
       view.minimize();
       expect(e.classList.contains('show')).toBeFalsy();
+    });
+  });
+
+  describe('KorAP.View.Match.Meta', function () {
+    it('should be initializable', function () {
+      let match = null;
+      let view = new metaViewClass(match);
+      expect(view).toBeTruthy();
+    });
+  });
+
+  describe('KorAP.View.Match.Relation', function () {
+    it('should be initializable', function () {
+      let match = null;
+      let view = new relViewClass(match, "corenlp", "l");
+      expect(view).toBeTruthy();
+    });
+
+    it('should be visible', function () {
+      let match = null;
+      let view = new relViewClass(match, "corenlp", "l", "spans");
+      var el = view.show();
+      expect(el.tagName).toEqual('DIV');
+      expect(el.children[0].tagName).toEqual('H6');
+      expect(el.children[0].getElementsByTagName('span')[0].textContent).toEqual('corenlp');
+      expect(el.children[0].getElementsByTagName('span')[1].textContent).toEqual('l');
+      expect(el.children[1].tagName).toEqual('DIV');
+    });
+  });
+
+  describe('KorAP.View.Match.TokenTable', function () {
+    it('should be initializable', function () {
+      let match = null;
+      let view = new tokenViewClass(match);
+      expect(view).toBeTruthy();
+    });
+
+    it('should be visible', function () {
+      let match = null;
+      let view = new tokenViewClass(match);
+      expect(view).toBeTruthy();
+
+      let el = view.show();
+      expect(el.tagName).toEqual("DIV");
+      expect(el.classList.contains("loading")).toBeTruthy();
+    });
+  });
+
+  describe('KorAP.View.Result.KoralQuery', function () {
+
+    beforeEach(function () {
+      KorAP.koralQuery = {};
+    });
+
+    afterEach(function () {
+      KorAP.koralQuery = {};
+    });
+
+    it('should be initializable', function () {
+      KorAP.koralQuery = {
+        "test" : "cool"
+      };
+      var kq = new kqViewClass();
+      var content = kq.element().firstChild.textContent;
+      expect(content).toMatch(/test/);
+      expect(content).toMatch(/cool/);
+    });
+
+    it('should deal with XML fragments', function () {
+      KorAP.koralQuery = {
+        "test" : "Das ist <b>Super!</b>"
+      };
+      var kq = new kqViewClass();
+      var content = kq.element().firstChild.textContent;
+      expect(content).toMatch(/test/);
+      expect(content).toMatch(/Das ist <b>Super!<\/b>/);
     });
   });
 
