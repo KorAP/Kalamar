@@ -70,10 +70,12 @@ import '../util/util.js';
     toMark () {
       if (this._markE === undefined)
         return;
-      this._markE.scrollIntoView({
-        inline: "start",
-        block: "nearest"
-      });
+      if (typeof this._markE.scrollIntoView === 'function') {
+        this._markE.scrollIntoView({
+          inline: "start",
+          block: "nearest"
+        });
+      }
     }
     
 
