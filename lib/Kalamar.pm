@@ -202,8 +202,6 @@ sub startup {
   # (The ES modules in dev/js/src-lib are served unbundled in development mode,
   # if the KALAMAR_JS_UNBUNDLED environment variable is set to 1
   # or if js_unbundled is set in the configuration)
-  # Previously:
-  # if ($self->mode eq 'development') {
   my $js_unbundled;
   if (defined $ENV{KALAMAR_JS_UNBUNDLED}) {
     $js_unbundled = $ENV{KALAMAR_JS_UNBUNDLED} ? 1 : 0;

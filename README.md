@@ -56,16 +56,18 @@ You can check your version using
 npm -v
 ```
 
-Afterwards you can install the dependencies and run `grunt` to create the assets.
+Afterwards you can install the dependencies, run `npm run build` to create
+the JavaScript bundles and `grunt` to create the other assets.
 
 ```shell
 cd Kalamar
 npm install -g grunt-cli
 npm install
+npm run build
 grunt
 ```
 
-Whenever the assets change, just rerun `npm install` and `grunt`.
+Whenever the assets change, just rerun `npm install`, `npm run build` and `grunt`.
 
 ### Start Server
 
@@ -131,6 +133,7 @@ To update Kalamar, just run
 git pull origin master
 cpanm --installdeps .
 npm install
+npm run build
 grunt
 ```
 
@@ -193,7 +196,7 @@ as a blueprint and add it to the `Localize` resource list.
 Templates can be localized and customized by overriding
 the `Template` dictionary entries.
 
-Currently the JavaScript translations are separated and stored in `dev/js/src/loc`.
+Currently the JavaScript translations are separated and stored in `dev/js/src-lib/loc`.
 To generate assets relying on different locales, add the locale to `Gruntfile.js`.
 
 #### Annotation Helper Foundries
@@ -240,7 +243,7 @@ Or mount a custom configuration file:
 docker run -v /path/to/my.conf:/kalamar/kalamar.production.conf korap/kalamar
 ```
 
-See `dev/js/src/hint/foundries` for available foundries.
+See `dev/js/src-lib/hint/hint/foundries` for available foundries.
 
 
 > **Note:** For build-time customization, `kalamar.conf.js` can still
@@ -251,7 +254,7 @@ See `dev/js/src/hint/foundries` for available foundries.
 ![Experimental](https://img.shields.io/badge/status-experimental-orange)
 
 The virtual corpus builder fields can be configured at runtime to add or remove
-fields from the default list defined in `dev/js/src/vc/array.js`.
+fields from the default list defined in `dev/js/src-lib/vc/vc/array.js`.
 
 Use `+name:type` to **add** a field and `-name` to **remove** a field.
 The result is always sorted alphabetically.
@@ -384,8 +387,6 @@ is released under the terms of the BSD License.
 is released under the terms of the MIT License.
 [Highlight.js](https://highlightjs.org/)
 is released under the terms of the BSD License.
-[Jasmine](https://jasmine.github.io/)
-is released under the terms of the MIT License.
 [RequireJS](http://requirejs.org/)
 is released under the terms of the BSD License.
 [Font Awesome](http://fontawesome.io)

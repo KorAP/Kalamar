@@ -55,6 +55,8 @@
         - Fix tutorial bug, queries can be selected again (hebasta)
         - Add missing ES6 tests in viewSpec (hebasta)
         - Bundle ES6 (hebasta)
+        - Remove RequireJS build, Jasmine and legacy sources dev/js/src
+          and dev/js/spec (hebasta)
 
 
 0.66 2026-09-02'

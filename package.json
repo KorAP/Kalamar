@@ -19,11 +19,8 @@
   "devDependencies": {
     "grunt": "^1.6.2",
     "grunt-contrib-copy": "^1.0.0",
-    "grunt-contrib-requirejs": "^1.0.0",
     "grunt-contrib-watch": "^1.1.0",
     "grunt-sass": "^4.1.0",
-    "grunt-shell": "^4.0.0",
-    "grunt-terser": "^2.0.0",
     "imagemin": "^9.0.1",
     "jsdom": "^29.1.1",
     "optipng-bin": "^9.0.0",
@@ -33,7 +30,6 @@
     "vitest": "^5.0.0"
   },
   "dependencies": {
-    "grunt-contrib-imagemin": "^4.0.0",
-    "terser": "^5.46.2"
+    "grunt-contrib-imagemin": "^4.0.0"
   }
 }

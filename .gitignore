@@ -17,8 +17,6 @@ node_modules
 /script/hypnotoad.pid
 /.sass-cache
 /dev/css
-/dev/js/spec/src
-/dev/js/src/custom
 /templates/announcement.html.ep*
 /templates/custom
 /lib/Kalamar/Plugin/Announcements.pm

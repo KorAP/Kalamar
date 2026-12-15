@@ -21,7 +21,6 @@ RUN cd /kalamar && \
            dev/img  \
            dev/js/bench  \
            dev/js/runner \
-           dev/js/spec \
            dev/scss && \
     rm package-lock.json \
        dev/robots.txt

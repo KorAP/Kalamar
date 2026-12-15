@@ -17,53 +17,9 @@
 const sass = require('sass');
 
 module.exports = function(grunt) {
-  var config;
-  var includeFile = 'default';
-  if (grunt.file.exists('kalamar.conf.js')) {
-    includeFile = 'root/kalamar.conf';
-  };
-
-  // Generate requireJS files for l10n
-  var reqTasks = [];
-  var uglyFiles = {
-    'public/js/korap-plugin-<%= pkg.pluginVersion %>.js': ['dev/js/src/plugin/client.js']
-  };
-  
-  for (var i in {'en' : 0, 'de' : 1}) {
-
-    reqTasks.push({
-      options: {
-
-        optimize: "none",
-        baseUrl: 'dev/js/src',
-        paths : {
-	        'lib': '../lib',
-          'root' : '../../..'
-        },
-        wrap: true,
-        // dir : 'public/js',
-        name: 'lib/almond',
-        include : [includeFile, "app/" + i],
-        out: 'public/js/kalamar-<%= pkg.version %>-' + i + '.js'
-      }
-    });
-
-    uglyFiles['public/js/kalamar-<%= pkg.version %>-' + i + '.js'] = ['public/js/kalamar-<%= pkg.version %>-' + i + '.js'];
-  };
 
   grunt.initConfig({
     pkg: grunt.file.readJSON('package.json'),
-    requirejs: reqTasks,
-    terser: {
-      kalamar : {
-        files: uglyFiles,
-        options : {
-          sourceMap: {
-            includeSources: true
-          }
-        }
-      }
-    },
     imagemin: {
       dynamic: {
 	      files: [{
@@ -91,22 +47,6 @@ module.exports = function(grunt) {
         }
       }
     },
-    // see https://github.com/gruntjs/grunt-contrib-copy/issues/64
-    jasmine: {
-      pivotal: {
-	      src: [
-	        'dev/js/src/menu.js',
-	        'dev/js/src/match.js',
-	        'dev/js/src/hint.js',
-	        'dev/js/src/vc.js'
-	      ],
-	      options: {
-	        specs: 'dev/js/spec/*Spec.js',
-	        vendor: ['dev/js/lib/require.js']
-	      }
-      }
-    },
-
     // see https://github.com/gruntjs/grunt-contrib-copy/issues/64
     // for copying binary files
     copy : {
@@ -176,16 +116,10 @@ module.exports = function(grunt) {
   grunt.loadNpmTasks('grunt-contrib-watch');
   grunt.loadNpmTasks('grunt-sass');
   grunt.loadNpmTasks('grunt-contrib-copy');
-  grunt.loadNpmTasks('grunt-terser');
-  grunt.loadNpmTasks('grunt-contrib-requirejs');
   grunt.registerTask('img', ['imagemin','copy']);
-  grunt.registerTask('js', ['requirejs']);
   grunt.registerTask('css', ['sass']);
+
   // The JavaScript bundles are created by "npm run build" (vite)
-  // grunt.registerTask(
-  //   'default',
-  //   ['requirejs', 'terser', 'imagemin', 'sass', 'copy']
-  // );
   grunt.registerTask(
     'default',
     ['imagemin', 'sass', 'copy']
