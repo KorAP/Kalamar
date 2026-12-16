@@ -57,7 +57,6 @@
         - Pass the authorization of the session to proxy mounts marked
           with pass_auth, but not the session cookie (kupietz)
         - Fix proxy mounts not passing requests to their root path
-        - Suggest short standard named-entity tags (LOC, MISC, ORG, PER) for corenlp/ne in the annotation assistant (kupietz; with AI assistance, Claude Opus 5.5 / Antigravity)
         - Match the page language in development mode and HTML metadata
           (kupietz)
         - Show zero match counts instead of an empty number (kupietz)
@@ -114,11 +113,8 @@
         - Migrate api to ES6 (hebasta)
         - Migrate app to ES6 (hebasta)
         - Delete unneccessary match spec tests (hebasta)
-        - Fix content display when resizing window (uyen-nhu, closes #248)
-        - Fix dropdown annotation assistant position (uyen-nhu, closes #260)
         - Migrate tour to ES6 (hebasta)
         - Fixes fail in tour spec (hebasta)
-        - Security update for Mojolicious (diewald)
         - Migrate plugin to ES6 (hebasta)
         - Migrate init to ES6 (hebasta)
         - Fix tutorial bug, queries can be selected again (hebasta)
