@@ -55,7 +55,10 @@ import './state/state.js';
       document.addEventListener('DOMContentLoaded', () => callback(document));
     }
     else {
-      callback(document);
+      // The bundle may run after the DOM was parsed (async script). Wait until
+      // the whole bundle is evaluated, as the foundries (default.js) register
+      // themselves after this module.
+      Promise.resolve().then(() => callback(document));
     };
   };
 
