@@ -77,4 +77,50 @@ $t->get_ok('/doc/faq')
   ->element_exists_not('script[src$="/settings/assets/tracking.js"]')
   ;
 
+# Ping requests, but not from bots
+$t = Test::Mojo->new('Kalamar' => {
+  'Piwik' => {
+    url => 'https://piwik.korap.ids-mannheim.de/',
+    site_id => 1,
+    embed => 0
+  }
+});
+$t->app->plugin('Kalamar::Plugin::Piwik' => { ping_requests => 1 });
+
+my @pings;
+$t->app->helper('piwik.api_p' => sub {
+  push @pings, $_[2];
+  Mojo::Promise->resolve;
+});
+
+$t->get_ok('/' => { 'User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/150.0' })
+  ->status_is(200);
+is(scalar @pings, 1, 'Ping browser request');
+is($pings[0]->{ua}, '', 'User agent is not forwarded');
+
+$t->get_ok('/' => { 'User-Agent' => 'Mozilla/5.0 (compatible; GPTBot/1.1; +https://openai.com/gptbot)' })
+  ->status_is(200);
+$t->get_ok('/' => { 'User-Agent' => 'Mozilla/5.0 (compatible; Baiduspider/2.0)' })
+  ->status_is(200);
+$t->get_ok('/' => { 'User-Agent' => 'R-KorAP-Client' })
+  ->status_is(200);
+is(scalar @pings, 2, 'Ignore bots but ping API clients');
+
+# Custom exclusion
+$t = Test::Mojo->new('Kalamar' => {
+  'Piwik' => {
+    url => 'https://piwik.korap.ids-mannheim.de/',
+    site_id => 1
+  }
+});
+$t->app->plugin('Kalamar::Plugin::Piwik' => {
+  ping_requests => 1,
+  ping_exclude_ua => qr/R-KorAP/
+});
+@pings = ();
+$t->app->helper('piwik.api_p' => sub { push @pings, $_[2]; Mojo::Promise->resolve });
+$t->get_ok('/' => { 'User-Agent' => 'R-KorAP-Client' })->status_is(200);
+$t->get_ok('/' => { 'User-Agent' => 'GPTBot' })->status_is(200);
+is(scalar @pings, 1, 'Custom exclusion pattern');
+
 done_testing;

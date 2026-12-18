@@ -1,6 +1,10 @@
 package Kalamar::Plugin::Piwik;
 use Mojo::Base 'Mojolicious::Plugin';
 
+# Default user agents not to be counted when pinging requests
+# (crawlers, AI bots and link previews)
+our $BOT_UA = qr/bot|crawl|spider|slurp|scrapy|facebookexternalhit|chatgpt-user|perplexity|diffbot|omgili|barkrowler|timpibot|meta-external|phpregexscanner|headlesschrome/i;
+
 sub register {
   my ($plugin, $mojo, $param) = @_;
 
@@ -80,12 +84,22 @@ APPEND
   # If all requests should be pinged,
   # establish this hook
   if ($param->{ping_requests}) {
+
+    # Don't count crawlers and AI bots, as they are not users.
+    # The user agent is not forwarded to Matomo (see below), so Matomo
+    # can't filter them itself.
+    my $bot_ua = $param->{ping_exclude_ua} // $BOT_UA;
+    $bot_ua = qr/$bot_ua/i unless ref $bot_ua eq 'Regexp';
+
     $mojo->hook(
       after_render => sub {
         my $c = shift;
 
         # Don't track errors
         return if $c->res->is_error;
+
+        # Don't track bots
+        return if ($c->req->headers->user_agent // '') =~ $bot_ua;
 
         # Only track valid routes
         my $route = $c->current_route or return;
@@ -127,7 +141,8 @@ __END__
 #   Kalamar => {
 #     Piwik => {
 #       ping_requests => 1,
-#       ping_site_id => 12
+#       ping_site_id => 12,
+#       ping_exclude_ua => qr/bot|crawl|spider/i
 #     }
 #   }
 # }
