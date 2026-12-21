@@ -555,8 +555,6 @@ is released under the terms of the BSD License.
 is released under the terms of the MIT License.
 [Highlight.js](https://highlightjs.org/)
 is released under the terms of the BSD License.
-[RequireJS](http://requirejs.org/)
-is released under the terms of the BSD License.
 [Font Awesome](http://fontawesome.io)
 by Dave Gandy
 is released under the terms of the
