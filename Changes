@@ -1,3 +1,32 @@
+0.68.0 2026-12-21
+        - Migration hint to ES6 (hebasta)
+        - Create jsdom once for vitest test (hebasta)
+        - Migration panel result, panel pagination and panel query to ES6 (hebasta)
+        - Update Intro.js to v7.2.0 (hebasta)
+        - Migration vc to ES6 (hebasta)
+        - Migrate suggest short standard named-entity tags to ES6 (hebasta)
+        - Migrate corpusByMatch to ES6 (hebasta)
+        - Migrate meta to ES6 (hebasta)
+        - ES6 migration: match directory structure changed (hebasta)
+        - ES6 migration: flatten directory structure for view vc (hebasta)
+        - Migrate match, match table and match relations to ES6 (hebasta)
+        - Migrate api to ES6 (hebasta)
+        - Migrate app to ES6 (hebasta)
+        - Delete unneccessary match spec tests (hebasta)
+        - Migrate tour to ES6 (hebasta)
+        - Fixes fail in tour spec (hebasta)
+        - Migrate plugin to ES6 (hebasta)
+        - Migrate init to ES6, switch to ES6 (hebasta) 
+        - Fix tutorial bug, queries can be selected again (hebasta)
+        - Add missing ES6 tests in viewSpec (hebasta)
+        - Bundle ES6 (hebasta)
+        - Remove RequireJS build, Jasmine and legacy sources dev/js/src
+          and dev/js/spec (hebasta)
+        - Merge non migrated commits of version 0.67.0 into ES6 migrated code (hebasta)
+        - Run init callback after whole bundle was evaluated (hebasta)
+        - Delete RequireJS benchmark (hebasta)
+      
+
 0.67.0 2026-12-11
         - Security update for Mojolicious (diewald)
         - Exclude generated cookie-signing secrets from Docker images and
@@ -99,29 +128,6 @@
         - Migration tutorial to ES6 (hebasta)
         - Migration container to ES6 (hebasta)
         - Migration panel to ES6 (hebasta)
-        - Migration hint to ES6 (hebasta)
-        - Create jsdom once for vitest test (hebasta)
-        - Migration panel result, panel pagination and panel query to ES6 (hebasta)
-        - Update Intro.js to v7.2.0 (hebasta)
-        - Migration vc to ES6 (hebasta)
-        - Migrate suggest short standard named-entity tags to ES6 (hebasta)
-        - Migrate corpusByMatch to ES6 (hebasta)
-        - Migrate meta to ES6 (hebasta)
-        - ES6 migration: match directory structure changed (hebasta)
-        - ES6 migration: flatten directory structure for view vc (hebasta)
-        - Migrate match, match table and match relations to ES6 (hebasta)
-        - Migrate api to ES6 (hebasta)
-        - Migrate app to ES6 (hebasta)
-        - Delete unneccessary match spec tests (hebasta)
-        - Migrate tour to ES6 (hebasta)
-        - Fixes fail in tour spec (hebasta)
-        - Migrate plugin to ES6 (hebasta)
-        - Migrate init to ES6 (hebasta)
-        - Fix tutorial bug, queries can be selected again (hebasta)
-        - Add missing ES6 tests in viewSpec (hebasta)
-        - Bundle ES6 (hebasta)
-        - Remove RequireJS build, Jasmine and legacy sources dev/js/src
-          and dev/js/spec (hebasta)
 
 
 0.66 2026-09-02'
