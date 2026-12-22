@@ -573,6 +573,28 @@ function directElementChildrenByTagName(element, tagName) {
       });
 
 
+      it('should be controllable by keyboard', function () {
+        const menu = new HintMenu("cnx/", list);
+        const press = (type, code) => {
+          menu.element().dispatchEvent(new KeyboardEvent(
+            type, { keyCode : code, charCode : type === 'keypress' ? code : 0 }
+          ));
+        };
+        menu._firstActive = true;
+        menu.limit(3);
+        menu.show();
+
+        expect(menu.shownItem(0).active()).toBe(true);
+        press('keydown', 40);
+        expect(menu.shownItem(0).active()).toBe(false);
+        expect(menu.shownItem(1).active()).toBe(true);
+        press('keydown', 38);
+        expect(menu.shownItem(0).active()).toBe(true);
+
+        press('keypress', 'e'.charCodeAt(0));
+        expect(menu.prefix()).toEqual('e');
+      });
+
       it('should be prevable', function () {
         var menu = new HintMenu("cnx/", list);
         menu._firstActive = true;

@@ -19,6 +19,7 @@ import defaultItemClass from './menu/item.js';
 import defaultPrefixClass from './menu/prefix.js';
 import defaultLengthFieldClass from './menu/lengthField.js';
 import sliderClass from './menu/slider.js';
+import { codeFromEvent as _codeFromEvent } from '../util/util.js';
 
 const menuLimit = 8;
 
