@@ -2920,6 +2920,20 @@ import fragmentClass from '../vc/fragment.js';
       expect(sv.element().firstChild.value).toBe('der');
     });
 
+    it('should keep the type of text fields', function () {
+      const vc = new vcClass([['title', 'text']]).fromJson({
+        "@type" : "koral:doc", "key" : "title", "type" : "type:text",
+        "match" : "match:contains", "value" : "Baum"
+      });
+      const doc = vc.builder().firstChild;
+      doc.querySelector('span.value').click();
+      const input = doc.querySelector('div.value input');
+      input.value = 'Haus';
+      input.dispatchEvent(new KeyboardEvent('keypress', { keyCode : 13 }));
+      expect(vc.toQuery()).toEqual('title ~ "Haus"');
+      expect(vc.root().toJson()["type"]).toEqual('type:text');
+    });
+
     it('should have a classed element', function () {
       const sv = new stringValClass();
       expect(sv.element().classList.contains('regex')).toBe(false);

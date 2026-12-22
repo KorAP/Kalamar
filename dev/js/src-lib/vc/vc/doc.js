@@ -633,7 +633,9 @@ export default class Doc extends jsonldClass {
             that.value(value);
             if (regex === true)
               that.type('regex');
-            else
+
+            // Keep the match operators of text fields
+            else if (that.type() !== 'text')
               that.type('string');
           
             that._el.removeChild(
